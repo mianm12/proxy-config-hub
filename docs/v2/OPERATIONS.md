@@ -90,9 +90,9 @@ rules.tar.gz
 - `release.yaml`：只有推送 `v2.*.*` tag 才执行完整校验并创建 GitHub Release。
 - `rule-audit.yaml`：每周及手动执行远程 provider 可用性和重叠审计，不阻塞普通发布。
 
-tag 必须精确等于 `v<package.json version>`。当前首个版本为 `v2.0.0`；创建并推送 tag 代表人工发布授权。
+发布固定版本时，标签必须与 `v<package.json version>` 完全一致。创建并推送标签代表授权发布。
 
-首个不可变版本已发布并验证：[v2.0.0](https://github.com/mianm12/proxy-config-hub/releases/tag/v2.0.0)。Release 下载后的 checksum、manifest commit 和 override/rename 契约均已复核。
+日常使用 Pages 稳定通道。发布固定版本后，从 Release 下载附件并核对校验和、构建提交以及 `override.js` 和 `rename.js` 的行为。
 
 Pages 部署使用 `github-pages` environment、`pages: write` 与 OIDC `id-token: write`，并按 `pages-production` concurrency group 串行执行。非 `main` push 只生成可审阅 artifact，不创建 deployment。
 
