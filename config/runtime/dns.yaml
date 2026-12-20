@@ -1,0 +1,58 @@
+enable: true
+listen: "127.0.0.1:5335"
+use-system-hosts: false
+use-hosts: true
+ipv6: false
+respect-rules: true
+enhanced-mode: fake-ip
+fake-ip-range: 198.18.0.1/16
+
+default-nameserver:
+  - https://223.5.5.5/dns-query#DIRECT
+  - https://1.12.12.12/dns-query#DIRECT
+
+nameserver:
+  - "https://cloudflare-dns.com/dns-query#🚀 代理选择"
+  - "https://dns.google/dns-query#🚀 代理选择"
+
+nameserver-policy:
+  # 管理域名由 routing/router-management.yaml 按相同 DNS 上游合并生成。
+  # 仅适用于可信家庭网络，换网时同一个私网地址可能属于其他设备。
+  "rule-set:home-lan":
+    - 192.168.50.1#DIRECT
+  # 登录公共 Wi-Fi 前，只有联网检测域名需要使用当前网络的解析结果。
+  captive.apple.com: [system]
+  # 校时和国内域名共用直连 DoH。校时专用直连规则仅覆盖 UDP 123。
+  "rule-set:time-sync,cn,geolocation-cn":
+    - https://dns.alidns.com/dns-query#DIRECT
+    - https://doh.pub/dns-query#DIRECT
+
+# 一个 IP 入口可独立完成冷启动，另一个沿用 DNSPod 推荐的域名入口。
+proxy-server-nameserver:
+  - https://223.5.5.5/dns-query#DIRECT
+  - https://doh.pub/dns-query#DIRECT
+
+direct-nameserver:
+  - https://dns.alidns.com/dns-query#DIRECT
+  - https://doh.pub/dns-query#DIRECT
+direct-nameserver-follow-policy: true
+
+fake-ip-filter:
+  - "rule-set:router-management,home-lan,private,time-sync"
+  - "+.local"
+  - localhost
+  - captive.apple.com
+  - "stun.*.*.*"
+  - "stun.*.*"
+  - "time.*.com"
+  - "ntp.*.com"
+  - "*.ntp.org.cn"
+  - "*.time.edu.cn"
+  - time1.cloud.tencent.com
+  - time.ustc.edu.cn
+  - localhost.ptlogin2.qq.com
+  - "*.msftconnecttest.com"
+  - "*.msftncsi.com"
+  - "+.market.xiaomi.com"
+  - "+.music.163.com"
+  - "*.126.net"

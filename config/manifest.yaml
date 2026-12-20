@@ -1,0 +1,136 @@
+schema-version: 2
+
+runtime:
+  - source: runtime/base.yaml
+    target: root
+    apply: overlay
+  - value: 7897
+    target: mixed-port
+    apply: if-absent
+  - source: runtime/profile.yaml
+    target: profile
+    apply: if-absent
+    per-field: true
+  - source: runtime/dns.yaml
+    target: dns
+    apply: replace
+  - source: runtime/sniffer.yaml
+    target: sniffer
+    apply: replace
+  - source: runtime/tun.yaml
+    target: tun
+    apply: if-absent
+    per-field: true
+  - value: false
+    target: allow-lan
+    apply: if-absent
+
+nodes:
+  catalog: nodes/catalog.yaml
+  routing-regions: nodes/routing-regions.yaml
+  chains: nodes/chains.yaml
+
+routing:
+  group-templates: routing/group-templates.yaml
+  provider-sources: routing/provider-sources.yaml
+  router-management: routing/router-management.yaml
+  modules:
+    - routing/modules/system.yaml
+    - routing/modules/core.yaml
+    - routing/modules/ai.yaml
+    - routing/modules/social.yaml
+    - routing/modules/media.yaml
+    - routing/modules/gaming.yaml
+    - routing/modules/developer.yaml
+    - routing/modules/cloud.yaml
+    - routing/modules/commerce.yaml
+    - routing/modules/regional.yaml
+
+  group-layout:
+    - group: proxy_select
+    - group: manual_select
+    - group: auto_select
+    - generated: chain_groups
+    - generated: transit_groups
+    - group: ad_block
+    - group: private
+    - group: cn_service
+    - group: non_cn
+    - group: ai_service
+    - group: youtube
+    - group: google
+    - group: microsoft
+    - group: apple
+    - group: telegram
+    - group: developer_service
+    - group: developer_downloads
+    - group: twitter
+    - group: meta_social
+    - group: discord
+    - group: tiktok
+    - group: reddit
+    - group: social_other
+    - group: netflix
+    - group: disney_plus
+    - group: western_streaming
+    - group: asia_streaming
+    - group: steam
+    - group: game_pc
+    - group: game_console
+    - group: storage_service
+    - group: commerce
+    - generated: region_groups
+    - group: fallback
+
+  rule-pipeline:
+    - { module: core, block: ads }
+    - { module: core, block: private }
+    - { module: system, block: connectivity }
+    - { module: developer, block: downloads }
+    - { module: developer, block: copilot }
+    - { module: cloud, block: google_accounts }
+    - { module: cloud, block: microsoft_accounts }
+    - { module: media, block: sites }
+    - { module: ai, block: services }
+    - { module: ai, block: voice }
+    - { module: media, block: youtube }
+    - { module: social, block: telegram }
+    - { module: social, block: twitter }
+    - { module: social, block: meta }
+    - { module: social, block: discord }
+    - { module: social, block: tiktok }
+    - { module: social, block: reddit }
+    - { module: social, block: other }
+    - { module: media, block: netflix }
+    - { module: media, block: disney_cn }
+    - { module: media, block: disney }
+    - { module: media, block: western }
+    - { module: media, block: asia }
+    - module: gaming
+    - { module: cloud, block: google_downloads }
+    - { module: cloud, block: google }
+    - { module: cloud, block: icloud }
+    - { module: cloud, block: apple_downloads }
+    - { module: cloud, block: apple }
+    - { module: developer, block: registries }
+    - { module: developer, block: jetbrains_downloads }
+    - { module: developer, block: services }
+    - { module: developer, block: storage }
+    - { module: commerce, block: payments }
+    - { module: commerce, block: crypto }
+    - { module: cloud, block: cloud_accounts }
+    - { module: cloud, block: azure_accounts }
+    - { module: cloud, block: hosting }
+    - { module: cloud, block: microsoft_downloads }
+    - { module: cloud, block: microsoft }
+    - { module: commerce, block: shopping }
+    - { module: cloud, block: shared_ip }
+    - module: regional
+    - { fallback: fallback, reject-unsupported-udp: true }
+
+rename:
+  profiles: rename/profiles.yaml
+
+deployment:
+  channel: v2
+  public-base-url: null

@@ -1,0 +1,69 @@
+id: media
+
+groups:
+  - { id: youtube, name: "📹 油管视频", template: proxy_service }
+  - { id: netflix, name: "🎬 Netflix", template: proxy_service }
+  - { id: disney_plus, name: "🧞‍♂️ Disney+", template: proxy_service }
+  - { id: western_streaming, name: "📺 欧美流媒体", template: proxy_service }
+  - { id: asia_streaming, name: "🌏 亚洲流媒体", template: proxy_service }
+
+rule-blocks:
+  # 设计素材和影视资料站先于 AI 和购物平台的广义规则匹配。
+  - id: sites
+    target: non_cn
+    providers:
+      - { source: metacubex_geosite, name: envato }
+      - { source: metacubex_geosite, name: imdb }
+
+  - id: youtube
+    target: youtube
+    providers:
+      - { source: metacubex_geosite, name: youtube }
+
+  - id: netflix
+    target: netflix
+    providers:
+      - { source: metacubex_geosite, name: netflix }
+      - { source: metacubex_geoip, name: netflix, no-resolve: true }
+
+  - id: disney_cn
+    target: cn_service
+    providers:
+      - { source: metacubex_geosite, name: disney@cn, id: disney-cn }
+
+  # Disney 集合已包含 Hulu，统一使用现有的 Disney+ 选择器。
+  - id: disney
+    target: disney_plus
+    providers:
+      - { source: metacubex_geosite, name: disney }
+
+  - id: western
+    target: western_streaming
+    providers:
+      - { source: metacubex_geosite, name: apple-tvplus }
+      - { source: metacubex_geosite, name: hbo }
+      - { source: metacubex_geosite, name: primevideo }
+      - { source: metacubex_geosite, name: spotify }
+      - { source: metacubex_geosite, name: twitch }
+      - { source: metacubex_geosite, name: dazn }
+
+  - id: asia
+    target: asia_streaming
+    providers:
+      - { source: metacubex_geosite, name: bahamut }
+      - { source: metacubex_geosite, name: biliintl }
+      - { source: metacubex_geosite, name: niconico }
+      - { source: metacubex_geosite, name: abema }
+      - { source: metacubex_geosite, name: viu }
+      - { source: metacubex_geosite, name: kktv }
+
+constraints:
+  - before: envato
+    after: category-ai-chat-!cn
+    reason: Envato 和 ThemeForest 素材站归国外服务
+  - before: imdb
+    after: amazon
+    reason: IMDb 和 Box Office Mojo 资料站归国外服务
+  - before: disney-cn
+    after: disney
+    reason: 上海迪士尼度假区优先匹配国内服务

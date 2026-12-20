@@ -1,0 +1,69 @@
+id: social
+
+groups:
+  - { id: telegram, name: "📲 电报消息", template: proxy_service }
+  - { id: twitter, name: "🐦 推特/X", template: landing_first }
+  - { id: meta_social, name: "📘 Meta 系", template: landing_first }
+  - { id: discord, name: "🎙️ Discord", template: landing_first }
+  - { id: tiktok, name: "🎵 TikTok", template: landing_first }
+  - { id: reddit, name: "👽 Reddit", template: landing_first }
+  - { id: social_other, name: "💬 其他社交", template: proxy_service }
+
+rule-blocks:
+  - id: telegram
+    target: telegram
+    providers:
+      - { source: metacubex_geosite, name: telegram }
+      - { source: metacubex_geoip, name: telegram, no-resolve: true }
+
+  - id: twitter
+    target: twitter
+    providers:
+      - { source: metacubex_geosite, name: twitter }
+      - { source: metacubex_geoip, name: twitter, no-resolve: true }
+
+  - id: meta
+    target: meta_social
+    providers:
+      - { source: metacubex_geosite, name: facebook }
+      - { source: metacubex_geosite, name: instagram }
+      - { source: metacubex_geosite, name: whatsapp }
+      - { source: metacubex_geosite, name: threads }
+      - { source: metacubex_geosite, name: messenger }
+      - id: meta-accounts
+        provider: { type: inline, behavior: domain, format: yaml }
+        mihomo:
+          payload: ["+.meta.com", "+.atmeta.com"]
+      - { source: metacubex_geoip, name: facebook, no-resolve: true }
+
+  - id: discord
+    target: discord
+    providers:
+      - { source: metacubex_geosite, name: discord }
+
+  - id: tiktok
+    target: tiktok
+    providers:
+      - { source: metacubex_geosite, name: tiktok }
+
+  - id: reddit
+    target: reddit
+    providers:
+      - { source: metacubex_geosite, name: reddit }
+
+  - id: other
+    target: social_other
+    providers:
+      - { source: metacubex_geosite, name: line }
+      - { source: metacubex_geosite, name: linkedin }
+      - { source: metacubex_geosite, name: snap }
+      - { source: metacubex_geosite, name: pinterest }
+      - { source: metacubex_geosite, name: tumblr }
+
+constraints:
+  - before: category-ai-chat-!cn
+    after: meta-accounts
+    reason: Meta AI 专用域名优先于 Meta 账号后缀
+  - before: category-ai-chat-!cn
+    after: twitter
+    reason: Grok 专用域名优先于 X 主域名

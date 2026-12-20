@@ -1,0 +1,22 @@
+{
+  "version": "v1.19.35",
+  "releaseBaseUrl": "https://github.com/MetaCubeX/mihomo/releases/download",
+  "platforms": {
+    "darwin-x64": {
+      "asset": "mihomo-darwin-amd64-v1.19.35.gz",
+      "sha256": "ead02f9ad65da4d19419a28010c5b08196af80a7861bf947a8eb58682879c0b1"
+    },
+    "darwin-arm64": {
+      "asset": "mihomo-darwin-arm64-v1.19.35.gz",
+      "sha256": "82964a173f0c8741e22cf361dd9b78da1e8840c02ec0a1af6b5aa849a684aed7"
+    },
+    "linux-x64": {
+      "asset": "mihomo-linux-amd64-v1.19.35.gz",
+      "sha256": "1230ba33f77f9da3a79583a4ebaacf12c4fb61884a4e9f178e96ced3f685f72a"
+    },
+    "linux-arm64": {
+      "asset": "mihomo-linux-arm64-v1.19.35.gz",
+      "sha256": "c905e5b269be631c0b0335ea23e26693d168f01ffc6bedcd818f6e7fa86fcf94"
+    }
+  }
+}

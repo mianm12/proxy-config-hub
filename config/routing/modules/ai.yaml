@@ -1,0 +1,33 @@
+id: ai
+
+groups:
+  - { id: ai_service, name: "🤖 AI 服务", template: landing_first }
+
+rule-blocks:
+  - id: services
+    target: ai_service
+    providers:
+      - { source: metacubex_geosite, name: openai }
+      - { source: metacubex_geosite, name: anthropic }
+      - { source: metacubex_geosite, name: category-ai-chat-!cn }
+
+  - id: voice
+    target: ai_service
+    providers:
+      # 兼容版不引入 ASN 数据库。只匹配已知目标 IP，不为业务域名额外解析。
+      - id: chatgpt-voice
+        emit-rule: false
+        provider:
+          type: http
+          behavior: classical
+          format: text
+          url: https://ruleset.skk.moe/LegacyClashPremium/ip/ai.txt
+          path: ./ruleset/chatgpt-voice.txt
+          interval: 43200
+        mihomo:
+          proxy: "🚀 代理选择"
+    rules:
+      - raw: "AND,((NETWORK,UDP),(DST-PORT,3478),(IP-CIDR,0.0.0.0/0,no-resolve),(RULE-SET,chatgpt-voice,no-resolve)),🤖 AI 服务"
+        target: ai_service
+      - raw: "AND,((NETWORK,TCP),(DST-PORT,443),(IP-CIDR,0.0.0.0/0,no-resolve),(RULE-SET,chatgpt-voice,no-resolve)),🤖 AI 服务"
+        target: ai_service

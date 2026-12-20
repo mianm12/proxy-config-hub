@@ -1,0 +1,141 @@
+id: cloud
+
+groups:
+  - { id: google, name: "🔍 谷歌服务", template: landing_first }
+  - { id: microsoft, name: "Ⓜ️ 微软服务", template: proxy_service }
+  - { id: apple, name: "🍏 苹果服务", template: proxy_service }
+
+rule-blocks:
+  - id: google_accounts
+    target: google
+    providers:
+      - { source: metacubex_geosite, name: google-gemini }
+      - id: youtube-login
+        provider: { type: inline, behavior: domain, format: yaml }
+        mihomo:
+          payload: [accounts.youtube.com]
+
+  # Bing 包含微软 Copilot，OneDrive 包含 SharePoint，均先于跨厂商合集匹配。
+  - id: microsoft_accounts
+    target: microsoft
+    providers:
+      - { source: metacubex_geosite, name: bing }
+      - { source: metacubex_geosite, name: onedrive }
+
+  # 复用游戏模块注册的下载合集，避免把全部 google@cn 服务都直连。
+  - id: google_downloads
+    target: DIRECT
+    providers:
+      - { source: metacubex_geosite, name: google@cn, id: google-cn, emit-rule: false }
+    rules:
+      - raw: "AND,((RULE-SET,google-cn),(RULE-SET,bulk)),DIRECT"
+
+  - id: google
+    target: google
+    providers:
+      - { source: metacubex_geosite, name: google }
+      - { source: metacubex_geoip, name: google, no-resolve: true }
+
+  - id: icloud
+    target: apple
+    providers:
+      - { source: metacubex_geosite, name: icloud }
+
+  - id: apple_downloads
+    target: DIRECT
+    providers:
+      - { source: metacubex_geosite, name: apple-update, emit-rule: false }
+      - { source: metacubex_geosite, name: apple@cn, id: apple-cn, emit-rule: false }
+    rules:
+      - raw: "AND,((RULE-SET,apple-update),(RULE-SET,apple-cn)),DIRECT"
+
+  - id: apple
+    target: apple
+    providers:
+      - { source: metacubex_geosite, name: apple }
+
+  - id: cloud_accounts
+    target: developer_service
+    providers:
+      - id: cloud-accounts
+        provider: { type: inline, behavior: domain, format: yaml }
+        mihomo:
+          payload:
+            - "+.console.aws.amazon.com"
+            - "+.signin.aws.amazon.com"
+            - "+.signin.aws"
+            - "+.console.aws.a2z.com"
+            - "+.awsapps.com"
+            - "+.dash.cloudflare.com"
+            - api.cloudflare.com
+            # 与常用账号共用稳定出口，覆盖验证子域及按域名接入的 STUN。
+            - "+.challenges.cloudflare.com"
+            - stun.cloudflare.com
+            - vercel.com
+            - api.vercel.com
+            - app.netlify.com
+            - api.netlify.com
+            - cloud.digitalocean.com
+            - api.digitalocean.com
+
+  - id: azure_accounts
+    target: microsoft
+    providers:
+      - id: azure-accounts
+        provider: { type: inline, behavior: domain, format: yaml }
+        mihomo:
+          payload: ["+.portal.azure.com", management.azure.com]
+
+  - id: hosting
+    target: non_cn
+    providers:
+      - { source: metacubex_geosite, name: aws }
+      - { source: metacubex_geosite, name: azure }
+      - { source: metacubex_geosite, name: cloudflare }
+      - { source: metacubex_geosite, name: digitalocean }
+      - { source: metacubex_geosite, name: vercel }
+      - { source: metacubex_geosite, name: netlify }
+
+  - id: microsoft_downloads
+    target: DIRECT
+    providers:
+      - { source: sukka_classical, name: microsoft_cdn, id: ms-cdn, emit-rule: false }
+    rules:
+      - raw: "AND,((RULE-SET,ms-cdn),(RULE-SET,microsoft)),DIRECT"
+
+  - id: microsoft
+    target: microsoft
+    providers:
+      - { source: metacubex_geosite, name: microsoft }
+
+  # 共享 CDN 地址不应抢先匹配已知业务域名。
+  - id: shared_ip
+    target: non_cn
+    providers:
+      - { source: metacubex_geoip, name: cloudflare, no-resolve: true }
+
+constraints:
+  - before: google-gemini
+    after: category-ai-chat-!cn
+    reason: 谷歌 AI 跟随谷歌账号
+  - before: youtube-login
+    after: youtube
+    reason: 登录域名先于 YouTube 视频分流
+  - before: bing
+    after: category-ai-chat-!cn
+    reason: 微软 Copilot 跟随微软账号
+  - before: onedrive
+    after: category-netdisk-!cn
+    reason: OneDrive 和 SharePoint 跟随微软账号
+  - before: cloud-accounts
+    after: aws
+    reason: 管理入口先于通用云托管规则
+  - before: azure-accounts
+    after: azure
+    reason: Azure 管理入口跟随微软账号
+  - before: azure
+    after: microsoft
+    reason: Microsoft 广义规则可能覆盖 Azure 专用规则
+  - before: aws
+    after: amazon
+    reason: Amazon 广义规则可能覆盖 AWS 专用规则

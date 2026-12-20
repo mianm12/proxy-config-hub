@@ -1,0 +1,62 @@
+id: gaming
+
+groups:
+  - { id: steam, name: "🎮 Steam", template: proxy_service }
+  - { id: game_pc, name: "🖥️ PC 游戏", template: proxy_service }
+  - { id: game_console, name: "🎮 主机游戏", template: proxy_service }
+
+rule-blocks:
+  - id: steam_cn
+    target: DIRECT
+    providers:
+      - { source: metacubex_geosite, name: steam@cn, id: steam-cn }
+
+  - id: game_downloads_cn
+    target: cn_service
+    providers:
+      - source: metacubex_geosite
+        name: category-game-platforms-download@cn
+        id: game-download-cn
+
+  # 下载合集仅作交集条件。部分 Epic 分块主机只在游戏平台下载集合中。
+  - id: epic_downloads
+    target: DIRECT
+    providers:
+      - { source: sukka_domain, name: download, id: bulk, emit-rule: false }
+      - source: metacubex_geosite
+        name: category-game-platforms-download
+        id: game-download
+        emit-rule: false
+    rules:
+      - raw: "AND,((RULE-SET,bulk),(RULE-SET,epicgames)),DIRECT"
+      - raw: "AND,((RULE-SET,game-download),(OR,((RULE-SET,epicgames),(DOMAIN-KEYWORD,epicgames)))),DIRECT"
+
+  - id: steam
+    target: steam
+    providers:
+      - { source: metacubex_geosite, name: steam }
+
+  # 静态资源还需同时满足 Epic 归属和 CDN 主机名前缀。
+  - id: epic_cdn
+    target: DIRECT
+    providers:
+      - { source: sukka_domain, name: cdn, id: static-cdn, emit-rule: false }
+    rules:
+      - raw: "AND,((RULE-SET,epicgames),(RULE-SET,static-cdn),(DOMAIN-REGEX,^cdn[0-9]*[.])),DIRECT"
+
+  - id: pc
+    target: game_pc
+    providers:
+      - { source: metacubex_geosite, name: epicgames }
+      - { source: metacubex_geosite, name: ea }
+      - { source: metacubex_geosite, name: ubisoft }
+      - { source: metacubex_geosite, name: blizzard }
+      - { source: metacubex_geosite, name: gog }
+      - { source: metacubex_geosite, name: riot }
+
+  - id: console
+    target: game_console
+    providers:
+      - { source: metacubex_geosite, name: playstation }
+      - { source: metacubex_geosite, name: xbox }
+      - { source: metacubex_geosite, name: nintendo }

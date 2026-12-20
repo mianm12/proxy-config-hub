@@ -1,0 +1,40 @@
+id: commerce
+
+groups:
+  - { id: commerce, name: "💳 购物与金融", template: landing_first }
+
+rule-blocks:
+  - id: payments
+    target: commerce
+    providers:
+      - { source: metacubex_geosite, name: paypal }
+      - { source: metacubex_geosite, name: stripe }
+      - { source: metacubex_geosite, name: wise }
+      - { source: metacubex_geosite, name: squareup }
+      # 只补国际主域，避免卡组织整包把国内站和营销站也归入支付。
+      - id: payment-domains
+        provider: { type: inline, behavior: domain, format: yaml }
+        mihomo:
+          payload:
+            - "+.visa.com"
+            - "+.mastercard.com"
+            - "+.americanexpress.com"
+            - "+.payoneer.com"
+            - "+.revolut.com"
+            - "+.adyen.com"
+            - "+.checkout.com"
+
+  - id: crypto
+    target: commerce
+    providers:
+      - { source: metacubex_geosite, name: category-cryptocurrency }
+      - id: crypto-domains
+        provider: { type: inline, behavior: domain, format: yaml }
+        mihomo:
+          payload: ["+.phantom.com", "+.pancakeswap.finance"]
+
+  - id: shopping
+    target: commerce
+    providers:
+      - { source: metacubex_geosite, name: amazon }
+      - { source: metacubex_geosite, name: ebay }

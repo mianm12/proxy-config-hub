@@ -1,0 +1,1761 @@
+{
+  "fixture": "chain-effective",
+  "cases": [
+    {
+      "name": "一跳中转与落地同时存在",
+      "logs": [],
+      "config": {
+        "proxies": [
+          {
+            "name": "自建-🇸🇬-Transit-01",
+            "type": "socks5",
+            "server": "192.0.2.20",
+            "port": 1080
+          },
+          {
+            "name": "Relay-🇺🇸-Landing-01",
+            "type": "socks5",
+            "server": "192.0.2.21",
+            "port": 1080,
+            "dialer-proxy": "🔀 中转"
+          },
+          {
+            "name": "普通-🇭🇰-01",
+            "type": "socks5",
+            "server": "192.0.2.22",
+            "port": 1080
+          }
+        ],
+        "mixed-port": 7897,
+        "mode": "rule",
+        "ipv6": true,
+        "log-level": "info",
+        "unified-delay": true,
+        "tcp-concurrent": true,
+        "find-process-mode": "strict",
+        "profile": {
+          "store-selected": true,
+          "store-fake-ip": true
+        },
+        "geodata-mode": true,
+        "geo-auto-update": true,
+        "geodata-loader": "standard",
+        "geo-update-interval": 24,
+        "geox-url": {
+          "geoip": "https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@release/geoip.dat",
+          "geosite": "https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@release/geosite.dat",
+          "mmdb": "https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@release/country.mmdb",
+          "asn": "https://github.com/xishang0128/geoip/releases/download/latest/GeoLite2-ASN.mmdb"
+        },
+        "sniffer": {
+          "enable": true,
+          "parse-pure-ip": true,
+          "force-dns-mapping": true,
+          "sniff": {
+            "HTTP": {
+              "ports": [
+                80,
+                "8080-8880"
+              ],
+              "override-destination": true
+            },
+            "QUIC": {
+              "ports": [
+                443,
+                8443
+              ]
+            },
+            "TLS": {
+              "ports": [
+                443,
+                8443
+              ]
+            }
+          },
+          "override-destination": false,
+          "skip-domain": [
+            "+.push.apple.com"
+          ],
+          "skip-dst-address": [
+            "rule-set:private-ip",
+            "rule-set:telegram-ip"
+          ]
+        },
+        "dns": {
+          "enable": true,
+          "listen": "127.0.0.1:5335",
+          "use-system-hosts": false,
+          "use-hosts": true,
+          "ipv6": false,
+          "respect-rules": true,
+          "enhanced-mode": "fake-ip",
+          "fake-ip-range": "198.18.0.1/16",
+          "default-nameserver": [
+            "https://223.5.5.5/dns-query#DIRECT",
+            "https://1.12.12.12/dns-query#DIRECT"
+          ],
+          "nameserver": [
+            "https://cloudflare-dns.com/dns-query#🚀 代理选择",
+            "https://dns.google/dns-query#🚀 代理选择"
+          ],
+          "nameserver-policy": {
+            "asusrouter.com,www.asusrouter.com,router.asus.com": [
+              "192.168.50.1#DIRECT&disable-ipv6=true"
+            ],
+            "miwifi.com,www.miwifi.com": [
+              "192.168.31.1#DIRECT"
+            ],
+            "tplogin.cn,+.tplinkwifi.net,routerlogin.com,www.routerlogin.com,+.tendawifi.com,+.peiluyou.com": [
+              "192.168.1.1#DIRECT",
+              "192.168.0.1#DIRECT"
+            ],
+            "+.zte.home": [
+              "192.168.5.1#DIRECT"
+            ],
+            "+.hiwifi.com": [
+              "192.168.199.1#DIRECT"
+            ],
+            "+.phicomm.me": [
+              "192.168.2.1#DIRECT"
+            ],
+            "+.leike.cc": [
+              "192.168.0.1#DIRECT",
+              "192.168.1.1#DIRECT"
+            ],
+            "rule-set:home-lan": [
+              "192.168.50.1#DIRECT"
+            ],
+            "captive.apple.com": [
+              "system"
+            ],
+            "rule-set:time-sync,cn,geolocation-cn": [
+              "https://dns.alidns.com/dns-query#DIRECT",
+              "https://doh.pub/dns-query#DIRECT"
+            ]
+          },
+          "proxy-server-nameserver": [
+            "https://223.5.5.5/dns-query#DIRECT",
+            "https://doh.pub/dns-query#DIRECT"
+          ],
+          "direct-nameserver": [
+            "https://dns.alidns.com/dns-query#DIRECT",
+            "https://doh.pub/dns-query#DIRECT"
+          ],
+          "direct-nameserver-follow-policy": true,
+          "fake-ip-filter": [
+            "rule-set:router-management,home-lan,private,time-sync",
+            "+.local",
+            "localhost",
+            "captive.apple.com",
+            "stun.*.*.*",
+            "stun.*.*",
+            "time.*.com",
+            "ntp.*.com",
+            "*.ntp.org.cn",
+            "*.time.edu.cn",
+            "time1.cloud.tencent.com",
+            "time.ustc.edu.cn",
+            "localhost.ptlogin2.qq.com",
+            "*.msftconnecttest.com",
+            "*.msftncsi.com",
+            "+.market.xiaomi.com",
+            "+.music.163.com",
+            "*.126.net"
+          ]
+        },
+        "allow-lan": false,
+        "tun": {
+          "enable": true,
+          "stack": "mips",
+          "mtu": 1500,
+          "inet6-address": [
+            "fdfe:dcba:9876::1/126"
+          ],
+          "auto-route": true,
+          "auto-detect-interface": true,
+          "dns-hijack": [
+            "any:53",
+            "tcp://any:53"
+          ],
+          "strict-route": true
+        },
+        "proxy-groups": [
+          {
+            "name": "🚀 代理选择",
+            "type": "select",
+            "proxies": [
+              "🔧 手动选择",
+              "⚡ 自动选择",
+              "🚪 落地",
+              "🇭🇰 香港",
+              "🇸🇬 新加坡",
+              "DIRECT"
+            ]
+          },
+          {
+            "name": "🔧 手动选择",
+            "type": "select",
+            "proxies": [
+              "🚪 落地",
+              "自建-🇸🇬-Transit-01",
+              "普通-🇭🇰-01"
+            ]
+          },
+          {
+            "name": "⚡ 自动选择",
+            "type": "url-test",
+            "url": "https://www.gstatic.com/generate_204",
+            "expected-status": 204,
+            "interval": 300,
+            "tolerance": 50,
+            "lazy": true,
+            "proxies": [
+              "自建-🇸🇬-Transit-01",
+              "普通-🇭🇰-01"
+            ]
+          },
+          {
+            "name": "🚪 落地",
+            "type": "select",
+            "proxies": [
+              "Relay-🇺🇸-Landing-01"
+            ]
+          },
+          {
+            "name": "🔀 中转",
+            "type": "select",
+            "proxies": [
+              "自建-🇸🇬-Transit-01"
+            ]
+          },
+          {
+            "name": "🛑 广告拦截",
+            "type": "select",
+            "proxies": [
+              "REJECT",
+              "DIRECT"
+            ]
+          },
+          {
+            "name": "🏠 私有网络",
+            "type": "select",
+            "proxies": [
+              "DIRECT",
+              "🚀 代理选择",
+              "🔧 手动选择",
+              "⚡ 自动选择",
+              "🚪 落地",
+              "🇭🇰 香港",
+              "🇸🇬 新加坡"
+            ]
+          },
+          {
+            "name": "🔒 国内服务",
+            "type": "select",
+            "proxies": [
+              "DIRECT",
+              "🚀 代理选择",
+              "🔧 手动选择",
+              "⚡ 自动选择",
+              "🚪 落地",
+              "🇭🇰 香港",
+              "🇸🇬 新加坡"
+            ]
+          },
+          {
+            "name": "🌐 国外服务",
+            "type": "select",
+            "proxies": [
+              "🚀 代理选择",
+              "🔧 手动选择",
+              "⚡ 自动选择",
+              "DIRECT",
+              "🚪 落地",
+              "🇭🇰 香港",
+              "🇸🇬 新加坡"
+            ]
+          },
+          {
+            "name": "🤖 AI 服务",
+            "type": "select",
+            "proxies": [
+              "🚪 落地",
+              "🚀 代理选择",
+              "🔧 手动选择",
+              "⚡ 自动选择",
+              "DIRECT",
+              "🇭🇰 香港",
+              "🇸🇬 新加坡"
+            ]
+          },
+          {
+            "name": "📹 油管视频",
+            "type": "select",
+            "proxies": [
+              "🚀 代理选择",
+              "🔧 手动选择",
+              "⚡ 自动选择",
+              "DIRECT",
+              "🚪 落地",
+              "🇭🇰 香港",
+              "🇸🇬 新加坡"
+            ]
+          },
+          {
+            "name": "🔍 谷歌服务",
+            "type": "select",
+            "proxies": [
+              "🚪 落地",
+              "🚀 代理选择",
+              "🔧 手动选择",
+              "⚡ 自动选择",
+              "DIRECT",
+              "🇭🇰 香港",
+              "🇸🇬 新加坡"
+            ]
+          },
+          {
+            "name": "Ⓜ️ 微软服务",
+            "type": "select",
+            "proxies": [
+              "🚀 代理选择",
+              "🔧 手动选择",
+              "⚡ 自动选择",
+              "DIRECT",
+              "🚪 落地",
+              "🇭🇰 香港",
+              "🇸🇬 新加坡"
+            ]
+          },
+          {
+            "name": "🍏 苹果服务",
+            "type": "select",
+            "proxies": [
+              "🚀 代理选择",
+              "🔧 手动选择",
+              "⚡ 自动选择",
+              "DIRECT",
+              "🚪 落地",
+              "🇭🇰 香港",
+              "🇸🇬 新加坡"
+            ]
+          },
+          {
+            "name": "📲 电报消息",
+            "type": "select",
+            "proxies": [
+              "🚀 代理选择",
+              "🔧 手动选择",
+              "⚡ 自动选择",
+              "DIRECT",
+              "🚪 落地",
+              "🇭🇰 香港",
+              "🇸🇬 新加坡"
+            ]
+          },
+          {
+            "name": "🐱 开发服务",
+            "type": "select",
+            "proxies": [
+              "🚪 落地",
+              "🚀 代理选择",
+              "🔧 手动选择",
+              "⚡ 自动选择",
+              "DIRECT",
+              "🇭🇰 香港",
+              "🇸🇬 新加坡"
+            ]
+          },
+          {
+            "name": "📥 开发资源",
+            "type": "select",
+            "proxies": [
+              "🚀 代理选择",
+              "🔧 手动选择",
+              "⚡ 自动选择",
+              "DIRECT",
+              "🚪 落地",
+              "🇭🇰 香港",
+              "🇸🇬 新加坡"
+            ]
+          },
+          {
+            "name": "🐦 推特/X",
+            "type": "select",
+            "proxies": [
+              "🚪 落地",
+              "🚀 代理选择",
+              "🔧 手动选择",
+              "⚡ 自动选择",
+              "DIRECT",
+              "🇭🇰 香港",
+              "🇸🇬 新加坡"
+            ]
+          },
+          {
+            "name": "📘 Meta 系",
+            "type": "select",
+            "proxies": [
+              "🚪 落地",
+              "🚀 代理选择",
+              "🔧 手动选择",
+              "⚡ 自动选择",
+              "DIRECT",
+              "🇭🇰 香港",
+              "🇸🇬 新加坡"
+            ]
+          },
+          {
+            "name": "🎙️ Discord",
+            "type": "select",
+            "proxies": [
+              "🚪 落地",
+              "🚀 代理选择",
+              "🔧 手动选择",
+              "⚡ 自动选择",
+              "DIRECT",
+              "🇭🇰 香港",
+              "🇸🇬 新加坡"
+            ]
+          },
+          {
+            "name": "🎵 TikTok",
+            "type": "select",
+            "proxies": [
+              "🚪 落地",
+              "🚀 代理选择",
+              "🔧 手动选择",
+              "⚡ 自动选择",
+              "DIRECT",
+              "🇭🇰 香港",
+              "🇸🇬 新加坡"
+            ]
+          },
+          {
+            "name": "👽 Reddit",
+            "type": "select",
+            "proxies": [
+              "🚪 落地",
+              "🚀 代理选择",
+              "🔧 手动选择",
+              "⚡ 自动选择",
+              "DIRECT",
+              "🇭🇰 香港",
+              "🇸🇬 新加坡"
+            ]
+          },
+          {
+            "name": "💬 其他社交",
+            "type": "select",
+            "proxies": [
+              "🚀 代理选择",
+              "🔧 手动选择",
+              "⚡ 自动选择",
+              "DIRECT",
+              "🚪 落地",
+              "🇭🇰 香港",
+              "🇸🇬 新加坡"
+            ]
+          },
+          {
+            "name": "🎬 Netflix",
+            "type": "select",
+            "proxies": [
+              "🚀 代理选择",
+              "🔧 手动选择",
+              "⚡ 自动选择",
+              "DIRECT",
+              "🚪 落地",
+              "🇭🇰 香港",
+              "🇸🇬 新加坡"
+            ]
+          },
+          {
+            "name": "🧞‍♂️ Disney+",
+            "type": "select",
+            "proxies": [
+              "🚀 代理选择",
+              "🔧 手动选择",
+              "⚡ 自动选择",
+              "DIRECT",
+              "🚪 落地",
+              "🇭🇰 香港",
+              "🇸🇬 新加坡"
+            ]
+          },
+          {
+            "name": "📺 欧美流媒体",
+            "type": "select",
+            "proxies": [
+              "🚀 代理选择",
+              "🔧 手动选择",
+              "⚡ 自动选择",
+              "DIRECT",
+              "🚪 落地",
+              "🇭🇰 香港",
+              "🇸🇬 新加坡"
+            ]
+          },
+          {
+            "name": "🌏 亚洲流媒体",
+            "type": "select",
+            "proxies": [
+              "🚀 代理选择",
+              "🔧 手动选择",
+              "⚡ 自动选择",
+              "DIRECT",
+              "🚪 落地",
+              "🇭🇰 香港",
+              "🇸🇬 新加坡"
+            ]
+          },
+          {
+            "name": "🎮 Steam",
+            "type": "select",
+            "proxies": [
+              "🚀 代理选择",
+              "🔧 手动选择",
+              "⚡ 自动选择",
+              "DIRECT",
+              "🚪 落地",
+              "🇭🇰 香港",
+              "🇸🇬 新加坡"
+            ]
+          },
+          {
+            "name": "🖥️ PC 游戏",
+            "type": "select",
+            "proxies": [
+              "🚀 代理选择",
+              "🔧 手动选择",
+              "⚡ 自动选择",
+              "DIRECT",
+              "🚪 落地",
+              "🇭🇰 香港",
+              "🇸🇬 新加坡"
+            ]
+          },
+          {
+            "name": "🎮 主机游戏",
+            "type": "select",
+            "proxies": [
+              "🚀 代理选择",
+              "🔧 手动选择",
+              "⚡ 自动选择",
+              "DIRECT",
+              "🚪 落地",
+              "🇭🇰 香港",
+              "🇸🇬 新加坡"
+            ]
+          },
+          {
+            "name": "📦 网盘存储",
+            "type": "select",
+            "proxies": [
+              "🚀 代理选择",
+              "🔧 手动选择",
+              "⚡ 自动选择",
+              "DIRECT",
+              "🚪 落地",
+              "🇭🇰 香港",
+              "🇸🇬 新加坡"
+            ]
+          },
+          {
+            "name": "💳 购物与金融",
+            "type": "select",
+            "proxies": [
+              "🚪 落地",
+              "🚀 代理选择",
+              "🔧 手动选择",
+              "⚡ 自动选择",
+              "DIRECT",
+              "🇭🇰 香港",
+              "🇸🇬 新加坡"
+            ]
+          },
+          {
+            "name": "🇭🇰 香港",
+            "type": "select",
+            "proxies": [
+              "普通-🇭🇰-01"
+            ]
+          },
+          {
+            "name": "🇸🇬 新加坡",
+            "type": "select",
+            "proxies": [
+              "自建-🇸🇬-Transit-01"
+            ]
+          },
+          {
+            "name": "🐟 漏网之鱼",
+            "type": "select",
+            "proxies": [
+              "🚀 代理选择",
+              "🔧 手动选择",
+              "⚡ 自动选择",
+              "DIRECT",
+              "🚪 落地",
+              "🇭🇰 香港",
+              "🇸🇬 新加坡"
+            ]
+          }
+        ],
+        "rule-providers": {
+          "category-ads-all": {
+            "type": "http",
+            "behavior": "domain",
+            "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-ads-all.mrs",
+            "path": "./ruleset/category-ads-all.mrs",
+            "interval": 86400,
+            "format": "mrs",
+            "proxy": "🚀 代理选择"
+          },
+          "router-management": {
+            "type": "inline",
+            "behavior": "domain",
+            "format": "yaml",
+            "payload": [
+              "asusrouter.com",
+              "www.asusrouter.com",
+              "router.asus.com",
+              "miwifi.com",
+              "www.miwifi.com",
+              "tplogin.cn",
+              "+.tplinkwifi.net",
+              "+.zte.home",
+              "routerlogin.com",
+              "www.routerlogin.com",
+              "+.tendawifi.com",
+              "+.hiwifi.com",
+              "+.phicomm.me",
+              "+.peiluyou.com",
+              "+.leike.cc"
+            ]
+          },
+          "home-lan": {
+            "type": "inline",
+            "behavior": "domain",
+            "format": "yaml",
+            "payload": [
+              "+.lan",
+              "+.home.arpa",
+              "+.50.168.192.in-addr.arpa"
+            ]
+          },
+          "private": {
+            "type": "http",
+            "behavior": "domain",
+            "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/private.mrs",
+            "path": "./ruleset/private.mrs",
+            "interval": 86400,
+            "format": "mrs",
+            "proxy": "🚀 代理选择"
+          },
+          "private-ip": {
+            "type": "http",
+            "behavior": "ipcidr",
+            "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/private.mrs",
+            "path": "./ruleset/private-ip.mrs",
+            "interval": 86400,
+            "format": "mrs",
+            "proxy": "🚀 代理选择"
+          },
+          "time-sync": {
+            "type": "inline",
+            "behavior": "domain",
+            "format": "yaml",
+            "payload": [
+              "time.apple.com",
+              "time-macos.apple.com",
+              "time-ios.apple.com",
+              "time.asia.apple.com",
+              "time.windows.com",
+              "time.cloudflare.com",
+              "time.google.com",
+              "time.nist.gov",
+              "+.pool.ntp.org"
+            ]
+          },
+          "developer-downloads": {
+            "type": "inline",
+            "behavior": "domain",
+            "format": "yaml",
+            "payload": [
+              "us.aws.cdn.hf.co",
+              "us.gcp.cdn.hf.co",
+              "transfer.xethub.hf.co",
+              "transfer.xethub-eu.hf.co",
+              "cdn-lfs-us-1.hf.co",
+              "cdn-lfs-eu-1.hf.co",
+              "cdn-lfs.huggingface.co",
+              "release-assets.githubusercontent.com",
+              "github-production-release-asset-2e65be.s3.amazonaws.com",
+              "pkg-containers.githubusercontent.com",
+              "production.cloudflare.docker.com",
+              "docker-images-prod.6aa30f8b08e16409b46e0173d6de2f56.r2.cloudflarestorage.com",
+              "files.pythonhosted.org",
+              "download.pytorch.org",
+              "download.jetbrains.com",
+              "download-cdn.jetbrains.com",
+              "static.crates.io",
+              "static.rust-lang.org",
+              "repo.maven.apache.org",
+              "repo1.maven.org"
+            ]
+          },
+          "github-copilot": {
+            "type": "http",
+            "behavior": "domain",
+            "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/github-copilot.mrs",
+            "path": "./ruleset/github-copilot.mrs",
+            "interval": 86400,
+            "format": "mrs",
+            "proxy": "🚀 代理选择"
+          },
+          "google-gemini": {
+            "type": "http",
+            "behavior": "domain",
+            "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/google-gemini.mrs",
+            "path": "./ruleset/google-gemini.mrs",
+            "interval": 86400,
+            "format": "mrs",
+            "proxy": "🚀 代理选择"
+          },
+          "youtube-login": {
+            "type": "inline",
+            "behavior": "domain",
+            "format": "yaml",
+            "payload": [
+              "accounts.youtube.com"
+            ]
+          },
+          "bing": {
+            "type": "http",
+            "behavior": "domain",
+            "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/bing.mrs",
+            "path": "./ruleset/bing.mrs",
+            "interval": 86400,
+            "format": "mrs",
+            "proxy": "🚀 代理选择"
+          },
+          "onedrive": {
+            "type": "http",
+            "behavior": "domain",
+            "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/onedrive.mrs",
+            "path": "./ruleset/onedrive.mrs",
+            "interval": 86400,
+            "format": "mrs",
+            "proxy": "🚀 代理选择"
+          },
+          "envato": {
+            "type": "http",
+            "behavior": "domain",
+            "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/envato.mrs",
+            "path": "./ruleset/envato.mrs",
+            "interval": 86400,
+            "format": "mrs",
+            "proxy": "🚀 代理选择"
+          },
+          "imdb": {
+            "type": "http",
+            "behavior": "domain",
+            "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/imdb.mrs",
+            "path": "./ruleset/imdb.mrs",
+            "interval": 86400,
+            "format": "mrs",
+            "proxy": "🚀 代理选择"
+          },
+          "openai": {
+            "type": "http",
+            "behavior": "domain",
+            "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/openai.mrs",
+            "path": "./ruleset/openai.mrs",
+            "interval": 86400,
+            "format": "mrs",
+            "proxy": "🚀 代理选择"
+          },
+          "anthropic": {
+            "type": "http",
+            "behavior": "domain",
+            "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/anthropic.mrs",
+            "path": "./ruleset/anthropic.mrs",
+            "interval": 86400,
+            "format": "mrs",
+            "proxy": "🚀 代理选择"
+          },
+          "category-ai-chat-!cn": {
+            "type": "http",
+            "behavior": "domain",
+            "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-ai-chat-!cn.mrs",
+            "path": "./ruleset/category-ai-chat-!cn.mrs",
+            "interval": 86400,
+            "format": "mrs",
+            "proxy": "🚀 代理选择"
+          },
+          "chatgpt-voice": {
+            "type": "http",
+            "behavior": "classical",
+            "format": "text",
+            "url": "https://ruleset.skk.moe/LegacyClashPremium/ip/ai.txt",
+            "path": "./ruleset/chatgpt-voice.txt",
+            "interval": 43200,
+            "proxy": "🚀 代理选择"
+          },
+          "youtube": {
+            "type": "http",
+            "behavior": "domain",
+            "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/youtube.mrs",
+            "path": "./ruleset/youtube.mrs",
+            "interval": 86400,
+            "format": "mrs",
+            "proxy": "🚀 代理选择"
+          },
+          "telegram": {
+            "type": "http",
+            "behavior": "domain",
+            "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/telegram.mrs",
+            "path": "./ruleset/telegram.mrs",
+            "interval": 86400,
+            "format": "mrs",
+            "proxy": "🚀 代理选择"
+          },
+          "telegram-ip": {
+            "type": "http",
+            "behavior": "ipcidr",
+            "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/telegram.mrs",
+            "path": "./ruleset/telegram-ip.mrs",
+            "interval": 86400,
+            "format": "mrs",
+            "proxy": "🚀 代理选择"
+          },
+          "twitter": {
+            "type": "http",
+            "behavior": "domain",
+            "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/twitter.mrs",
+            "path": "./ruleset/twitter.mrs",
+            "interval": 86400,
+            "format": "mrs",
+            "proxy": "🚀 代理选择"
+          },
+          "twitter-ip": {
+            "type": "http",
+            "behavior": "ipcidr",
+            "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/twitter.mrs",
+            "path": "./ruleset/twitter-ip.mrs",
+            "interval": 86400,
+            "format": "mrs",
+            "proxy": "🚀 代理选择"
+          },
+          "facebook": {
+            "type": "http",
+            "behavior": "domain",
+            "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/facebook.mrs",
+            "path": "./ruleset/facebook.mrs",
+            "interval": 86400,
+            "format": "mrs",
+            "proxy": "🚀 代理选择"
+          },
+          "instagram": {
+            "type": "http",
+            "behavior": "domain",
+            "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/instagram.mrs",
+            "path": "./ruleset/instagram.mrs",
+            "interval": 86400,
+            "format": "mrs",
+            "proxy": "🚀 代理选择"
+          },
+          "whatsapp": {
+            "type": "http",
+            "behavior": "domain",
+            "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/whatsapp.mrs",
+            "path": "./ruleset/whatsapp.mrs",
+            "interval": 86400,
+            "format": "mrs",
+            "proxy": "🚀 代理选择"
+          },
+          "threads": {
+            "type": "http",
+            "behavior": "domain",
+            "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/threads.mrs",
+            "path": "./ruleset/threads.mrs",
+            "interval": 86400,
+            "format": "mrs",
+            "proxy": "🚀 代理选择"
+          },
+          "messenger": {
+            "type": "http",
+            "behavior": "domain",
+            "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/messenger.mrs",
+            "path": "./ruleset/messenger.mrs",
+            "interval": 86400,
+            "format": "mrs",
+            "proxy": "🚀 代理选择"
+          },
+          "meta-accounts": {
+            "type": "inline",
+            "behavior": "domain",
+            "format": "yaml",
+            "payload": [
+              "+.meta.com",
+              "+.atmeta.com"
+            ]
+          },
+          "facebook-ip": {
+            "type": "http",
+            "behavior": "ipcidr",
+            "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/facebook.mrs",
+            "path": "./ruleset/facebook-ip.mrs",
+            "interval": 86400,
+            "format": "mrs",
+            "proxy": "🚀 代理选择"
+          },
+          "discord": {
+            "type": "http",
+            "behavior": "domain",
+            "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/discord.mrs",
+            "path": "./ruleset/discord.mrs",
+            "interval": 86400,
+            "format": "mrs",
+            "proxy": "🚀 代理选择"
+          },
+          "tiktok": {
+            "type": "http",
+            "behavior": "domain",
+            "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/tiktok.mrs",
+            "path": "./ruleset/tiktok.mrs",
+            "interval": 86400,
+            "format": "mrs",
+            "proxy": "🚀 代理选择"
+          },
+          "line": {
+            "type": "http",
+            "behavior": "domain",
+            "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/line.mrs",
+            "path": "./ruleset/line.mrs",
+            "interval": 86400,
+            "format": "mrs",
+            "proxy": "🚀 代理选择"
+          },
+          "reddit": {
+            "type": "http",
+            "behavior": "domain",
+            "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/reddit.mrs",
+            "path": "./ruleset/reddit.mrs",
+            "interval": 86400,
+            "format": "mrs",
+            "proxy": "🚀 代理选择"
+          },
+          "linkedin": {
+            "type": "http",
+            "behavior": "domain",
+            "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/linkedin.mrs",
+            "path": "./ruleset/linkedin.mrs",
+            "interval": 86400,
+            "format": "mrs",
+            "proxy": "🚀 代理选择"
+          },
+          "snap": {
+            "type": "http",
+            "behavior": "domain",
+            "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/snap.mrs",
+            "path": "./ruleset/snap.mrs",
+            "interval": 86400,
+            "format": "mrs",
+            "proxy": "🚀 代理选择"
+          },
+          "pinterest": {
+            "type": "http",
+            "behavior": "domain",
+            "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/pinterest.mrs",
+            "path": "./ruleset/pinterest.mrs",
+            "interval": 86400,
+            "format": "mrs",
+            "proxy": "🚀 代理选择"
+          },
+          "tumblr": {
+            "type": "http",
+            "behavior": "domain",
+            "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/tumblr.mrs",
+            "path": "./ruleset/tumblr.mrs",
+            "interval": 86400,
+            "format": "mrs",
+            "proxy": "🚀 代理选择"
+          },
+          "netflix": {
+            "type": "http",
+            "behavior": "domain",
+            "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/netflix.mrs",
+            "path": "./ruleset/netflix.mrs",
+            "interval": 86400,
+            "format": "mrs",
+            "proxy": "🚀 代理选择"
+          },
+          "netflix-ip": {
+            "type": "http",
+            "behavior": "ipcidr",
+            "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/netflix.mrs",
+            "path": "./ruleset/netflix-ip.mrs",
+            "interval": 86400,
+            "format": "mrs",
+            "proxy": "🚀 代理选择"
+          },
+          "disney-cn": {
+            "type": "http",
+            "behavior": "domain",
+            "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/disney@cn.mrs",
+            "path": "./ruleset/disney-cn.mrs",
+            "interval": 86400,
+            "format": "mrs",
+            "proxy": "🚀 代理选择"
+          },
+          "disney": {
+            "type": "http",
+            "behavior": "domain",
+            "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/disney.mrs",
+            "path": "./ruleset/disney.mrs",
+            "interval": 86400,
+            "format": "mrs",
+            "proxy": "🚀 代理选择"
+          },
+          "apple-tvplus": {
+            "type": "http",
+            "behavior": "domain",
+            "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/apple-tvplus.mrs",
+            "path": "./ruleset/apple-tvplus.mrs",
+            "interval": 86400,
+            "format": "mrs",
+            "proxy": "🚀 代理选择"
+          },
+          "hbo": {
+            "type": "http",
+            "behavior": "domain",
+            "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/hbo.mrs",
+            "path": "./ruleset/hbo.mrs",
+            "interval": 86400,
+            "format": "mrs",
+            "proxy": "🚀 代理选择"
+          },
+          "primevideo": {
+            "type": "http",
+            "behavior": "domain",
+            "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/primevideo.mrs",
+            "path": "./ruleset/primevideo.mrs",
+            "interval": 86400,
+            "format": "mrs",
+            "proxy": "🚀 代理选择"
+          },
+          "spotify": {
+            "type": "http",
+            "behavior": "domain",
+            "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/spotify.mrs",
+            "path": "./ruleset/spotify.mrs",
+            "interval": 86400,
+            "format": "mrs",
+            "proxy": "🚀 代理选择"
+          },
+          "twitch": {
+            "type": "http",
+            "behavior": "domain",
+            "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/twitch.mrs",
+            "path": "./ruleset/twitch.mrs",
+            "interval": 86400,
+            "format": "mrs",
+            "proxy": "🚀 代理选择"
+          },
+          "dazn": {
+            "type": "http",
+            "behavior": "domain",
+            "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/dazn.mrs",
+            "path": "./ruleset/dazn.mrs",
+            "interval": 86400,
+            "format": "mrs",
+            "proxy": "🚀 代理选择"
+          },
+          "bahamut": {
+            "type": "http",
+            "behavior": "domain",
+            "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/bahamut.mrs",
+            "path": "./ruleset/bahamut.mrs",
+            "interval": 86400,
+            "format": "mrs",
+            "proxy": "🚀 代理选择"
+          },
+          "biliintl": {
+            "type": "http",
+            "behavior": "domain",
+            "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/biliintl.mrs",
+            "path": "./ruleset/biliintl.mrs",
+            "interval": 86400,
+            "format": "mrs",
+            "proxy": "🚀 代理选择"
+          },
+          "niconico": {
+            "type": "http",
+            "behavior": "domain",
+            "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/niconico.mrs",
+            "path": "./ruleset/niconico.mrs",
+            "interval": 86400,
+            "format": "mrs",
+            "proxy": "🚀 代理选择"
+          },
+          "abema": {
+            "type": "http",
+            "behavior": "domain",
+            "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/abema.mrs",
+            "path": "./ruleset/abema.mrs",
+            "interval": 86400,
+            "format": "mrs",
+            "proxy": "🚀 代理选择"
+          },
+          "viu": {
+            "type": "http",
+            "behavior": "domain",
+            "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/viu.mrs",
+            "path": "./ruleset/viu.mrs",
+            "interval": 86400,
+            "format": "mrs",
+            "proxy": "🚀 代理选择"
+          },
+          "kktv": {
+            "type": "http",
+            "behavior": "domain",
+            "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/kktv.mrs",
+            "path": "./ruleset/kktv.mrs",
+            "interval": 86400,
+            "format": "mrs",
+            "proxy": "🚀 代理选择"
+          },
+          "steam-cn": {
+            "type": "http",
+            "behavior": "domain",
+            "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/steam@cn.mrs",
+            "path": "./ruleset/steam-cn.mrs",
+            "interval": 86400,
+            "format": "mrs",
+            "proxy": "🚀 代理选择"
+          },
+          "game-download-cn": {
+            "type": "http",
+            "behavior": "domain",
+            "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-game-platforms-download@cn.mrs",
+            "path": "./ruleset/game-download-cn.mrs",
+            "interval": 86400,
+            "format": "mrs",
+            "proxy": "🚀 代理选择"
+          },
+          "bulk": {
+            "type": "http",
+            "behavior": "domain",
+            "url": "https://ruleset.skk.moe/Clash/domainset/download.txt",
+            "path": "./ruleset/bulk.txt",
+            "interval": 86400,
+            "format": "text",
+            "proxy": "🚀 代理选择"
+          },
+          "game-download": {
+            "type": "http",
+            "behavior": "domain",
+            "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-game-platforms-download.mrs",
+            "path": "./ruleset/game-download.mrs",
+            "interval": 86400,
+            "format": "mrs",
+            "proxy": "🚀 代理选择"
+          },
+          "steam": {
+            "type": "http",
+            "behavior": "domain",
+            "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/steam.mrs",
+            "path": "./ruleset/steam.mrs",
+            "interval": 86400,
+            "format": "mrs",
+            "proxy": "🚀 代理选择"
+          },
+          "static-cdn": {
+            "type": "http",
+            "behavior": "domain",
+            "url": "https://ruleset.skk.moe/Clash/domainset/cdn.txt",
+            "path": "./ruleset/static-cdn.txt",
+            "interval": 86400,
+            "format": "text",
+            "proxy": "🚀 代理选择"
+          },
+          "epicgames": {
+            "type": "http",
+            "behavior": "domain",
+            "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/epicgames.mrs",
+            "path": "./ruleset/epicgames.mrs",
+            "interval": 86400,
+            "format": "mrs",
+            "proxy": "🚀 代理选择"
+          },
+          "ea": {
+            "type": "http",
+            "behavior": "domain",
+            "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/ea.mrs",
+            "path": "./ruleset/ea.mrs",
+            "interval": 86400,
+            "format": "mrs",
+            "proxy": "🚀 代理选择"
+          },
+          "ubisoft": {
+            "type": "http",
+            "behavior": "domain",
+            "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/ubisoft.mrs",
+            "path": "./ruleset/ubisoft.mrs",
+            "interval": 86400,
+            "format": "mrs",
+            "proxy": "🚀 代理选择"
+          },
+          "blizzard": {
+            "type": "http",
+            "behavior": "domain",
+            "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/blizzard.mrs",
+            "path": "./ruleset/blizzard.mrs",
+            "interval": 86400,
+            "format": "mrs",
+            "proxy": "🚀 代理选择"
+          },
+          "gog": {
+            "type": "http",
+            "behavior": "domain",
+            "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/gog.mrs",
+            "path": "./ruleset/gog.mrs",
+            "interval": 86400,
+            "format": "mrs",
+            "proxy": "🚀 代理选择"
+          },
+          "riot": {
+            "type": "http",
+            "behavior": "domain",
+            "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/riot.mrs",
+            "path": "./ruleset/riot.mrs",
+            "interval": 86400,
+            "format": "mrs",
+            "proxy": "🚀 代理选择"
+          },
+          "playstation": {
+            "type": "http",
+            "behavior": "domain",
+            "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/playstation.mrs",
+            "path": "./ruleset/playstation.mrs",
+            "interval": 86400,
+            "format": "mrs",
+            "proxy": "🚀 代理选择"
+          },
+          "xbox": {
+            "type": "http",
+            "behavior": "domain",
+            "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/xbox.mrs",
+            "path": "./ruleset/xbox.mrs",
+            "interval": 86400,
+            "format": "mrs",
+            "proxy": "🚀 代理选择"
+          },
+          "nintendo": {
+            "type": "http",
+            "behavior": "domain",
+            "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/nintendo.mrs",
+            "path": "./ruleset/nintendo.mrs",
+            "interval": 86400,
+            "format": "mrs",
+            "proxy": "🚀 代理选择"
+          },
+          "google-cn": {
+            "type": "http",
+            "behavior": "domain",
+            "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/google@cn.mrs",
+            "path": "./ruleset/google-cn.mrs",
+            "interval": 86400,
+            "format": "mrs",
+            "proxy": "🚀 代理选择"
+          },
+          "google": {
+            "type": "http",
+            "behavior": "domain",
+            "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/google.mrs",
+            "path": "./ruleset/google.mrs",
+            "interval": 86400,
+            "format": "mrs",
+            "proxy": "🚀 代理选择"
+          },
+          "google-ip": {
+            "type": "http",
+            "behavior": "ipcidr",
+            "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/google.mrs",
+            "path": "./ruleset/google-ip.mrs",
+            "interval": 86400,
+            "format": "mrs",
+            "proxy": "🚀 代理选择"
+          },
+          "icloud": {
+            "type": "http",
+            "behavior": "domain",
+            "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/icloud.mrs",
+            "path": "./ruleset/icloud.mrs",
+            "interval": 86400,
+            "format": "mrs",
+            "proxy": "🚀 代理选择"
+          },
+          "apple-update": {
+            "type": "http",
+            "behavior": "domain",
+            "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/apple-update.mrs",
+            "path": "./ruleset/apple-update.mrs",
+            "interval": 86400,
+            "format": "mrs",
+            "proxy": "🚀 代理选择"
+          },
+          "apple-cn": {
+            "type": "http",
+            "behavior": "domain",
+            "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/apple@cn.mrs",
+            "path": "./ruleset/apple-cn.mrs",
+            "interval": 86400,
+            "format": "mrs",
+            "proxy": "🚀 代理选择"
+          },
+          "apple": {
+            "type": "http",
+            "behavior": "domain",
+            "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/apple.mrs",
+            "path": "./ruleset/apple.mrs",
+            "interval": 86400,
+            "format": "mrs",
+            "proxy": "🚀 代理选择"
+          },
+          "docker": {
+            "type": "http",
+            "behavior": "domain",
+            "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/docker.mrs",
+            "path": "./ruleset/docker.mrs",
+            "interval": 86400,
+            "format": "mrs",
+            "proxy": "🚀 代理选择"
+          },
+          "npmjs": {
+            "type": "http",
+            "behavior": "domain",
+            "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/npmjs.mrs",
+            "path": "./ruleset/npmjs.mrs",
+            "interval": 86400,
+            "format": "mrs",
+            "proxy": "🚀 代理选择"
+          },
+          "jetbrains-cn": {
+            "type": "http",
+            "behavior": "domain",
+            "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/jetbrains@cn.mrs",
+            "path": "./ruleset/jetbrains-cn.mrs",
+            "interval": 86400,
+            "format": "mrs",
+            "proxy": "🚀 代理选择"
+          },
+          "jetbrains": {
+            "type": "http",
+            "behavior": "domain",
+            "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/jetbrains.mrs",
+            "path": "./ruleset/jetbrains.mrs",
+            "interval": 86400,
+            "format": "mrs",
+            "proxy": "🚀 代理选择"
+          },
+          "stackexchange": {
+            "type": "http",
+            "behavior": "domain",
+            "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/stackexchange.mrs",
+            "path": "./ruleset/stackexchange.mrs",
+            "interval": 86400,
+            "format": "mrs",
+            "proxy": "🚀 代理选择"
+          },
+          "github": {
+            "type": "http",
+            "behavior": "domain",
+            "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/github.mrs",
+            "path": "./ruleset/github.mrs",
+            "interval": 86400,
+            "format": "mrs",
+            "proxy": "🚀 代理选择"
+          },
+          "gitlab": {
+            "type": "http",
+            "behavior": "domain",
+            "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/gitlab.mrs",
+            "path": "./ruleset/gitlab.mrs",
+            "interval": 86400,
+            "format": "mrs",
+            "proxy": "🚀 代理选择"
+          },
+          "atlassian": {
+            "type": "http",
+            "behavior": "domain",
+            "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/atlassian.mrs",
+            "path": "./ruleset/atlassian.mrs",
+            "interval": 86400,
+            "format": "mrs",
+            "proxy": "🚀 代理选择"
+          },
+          "category-netdisk-!cn": {
+            "type": "http",
+            "behavior": "domain",
+            "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-netdisk-!cn.mrs",
+            "path": "./ruleset/category-netdisk-!cn.mrs",
+            "interval": 86400,
+            "format": "mrs",
+            "proxy": "🚀 代理选择"
+          },
+          "paypal": {
+            "type": "http",
+            "behavior": "domain",
+            "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/paypal.mrs",
+            "path": "./ruleset/paypal.mrs",
+            "interval": 86400,
+            "format": "mrs",
+            "proxy": "🚀 代理选择"
+          },
+          "stripe": {
+            "type": "http",
+            "behavior": "domain",
+            "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/stripe.mrs",
+            "path": "./ruleset/stripe.mrs",
+            "interval": 86400,
+            "format": "mrs",
+            "proxy": "🚀 代理选择"
+          },
+          "wise": {
+            "type": "http",
+            "behavior": "domain",
+            "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/wise.mrs",
+            "path": "./ruleset/wise.mrs",
+            "interval": 86400,
+            "format": "mrs",
+            "proxy": "🚀 代理选择"
+          },
+          "squareup": {
+            "type": "http",
+            "behavior": "domain",
+            "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/squareup.mrs",
+            "path": "./ruleset/squareup.mrs",
+            "interval": 86400,
+            "format": "mrs",
+            "proxy": "🚀 代理选择"
+          },
+          "payment-domains": {
+            "type": "inline",
+            "behavior": "domain",
+            "format": "yaml",
+            "payload": [
+              "+.visa.com",
+              "+.mastercard.com",
+              "+.americanexpress.com",
+              "+.payoneer.com",
+              "+.revolut.com",
+              "+.adyen.com",
+              "+.checkout.com"
+            ]
+          },
+          "category-cryptocurrency": {
+            "type": "http",
+            "behavior": "domain",
+            "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-cryptocurrency.mrs",
+            "path": "./ruleset/category-cryptocurrency.mrs",
+            "interval": 86400,
+            "format": "mrs",
+            "proxy": "🚀 代理选择"
+          },
+          "crypto-domains": {
+            "type": "inline",
+            "behavior": "domain",
+            "format": "yaml",
+            "payload": [
+              "+.phantom.com",
+              "+.pancakeswap.finance"
+            ]
+          },
+          "cloud-accounts": {
+            "type": "inline",
+            "behavior": "domain",
+            "format": "yaml",
+            "payload": [
+              "+.console.aws.amazon.com",
+              "+.signin.aws.amazon.com",
+              "+.signin.aws",
+              "+.console.aws.a2z.com",
+              "+.awsapps.com",
+              "+.dash.cloudflare.com",
+              "api.cloudflare.com",
+              "+.challenges.cloudflare.com",
+              "stun.cloudflare.com",
+              "vercel.com",
+              "api.vercel.com",
+              "app.netlify.com",
+              "api.netlify.com",
+              "cloud.digitalocean.com",
+              "api.digitalocean.com"
+            ]
+          },
+          "azure-accounts": {
+            "type": "inline",
+            "behavior": "domain",
+            "format": "yaml",
+            "payload": [
+              "+.portal.azure.com",
+              "management.azure.com"
+            ]
+          },
+          "aws": {
+            "type": "http",
+            "behavior": "domain",
+            "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/aws.mrs",
+            "path": "./ruleset/aws.mrs",
+            "interval": 86400,
+            "format": "mrs",
+            "proxy": "🚀 代理选择"
+          },
+          "azure": {
+            "type": "http",
+            "behavior": "domain",
+            "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/azure.mrs",
+            "path": "./ruleset/azure.mrs",
+            "interval": 86400,
+            "format": "mrs",
+            "proxy": "🚀 代理选择"
+          },
+          "cloudflare": {
+            "type": "http",
+            "behavior": "domain",
+            "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/cloudflare.mrs",
+            "path": "./ruleset/cloudflare.mrs",
+            "interval": 86400,
+            "format": "mrs",
+            "proxy": "🚀 代理选择"
+          },
+          "digitalocean": {
+            "type": "http",
+            "behavior": "domain",
+            "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/digitalocean.mrs",
+            "path": "./ruleset/digitalocean.mrs",
+            "interval": 86400,
+            "format": "mrs",
+            "proxy": "🚀 代理选择"
+          },
+          "vercel": {
+            "type": "http",
+            "behavior": "domain",
+            "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/vercel.mrs",
+            "path": "./ruleset/vercel.mrs",
+            "interval": 86400,
+            "format": "mrs",
+            "proxy": "🚀 代理选择"
+          },
+          "netlify": {
+            "type": "http",
+            "behavior": "domain",
+            "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/netlify.mrs",
+            "path": "./ruleset/netlify.mrs",
+            "interval": 86400,
+            "format": "mrs",
+            "proxy": "🚀 代理选择"
+          },
+          "ms-cdn": {
+            "type": "http",
+            "behavior": "classical",
+            "url": "https://ruleset.skk.moe/Clash/non_ip/microsoft_cdn.txt",
+            "path": "./ruleset/ms-cdn.txt",
+            "interval": 86400,
+            "format": "text",
+            "proxy": "🚀 代理选择"
+          },
+          "microsoft": {
+            "type": "http",
+            "behavior": "domain",
+            "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/microsoft.mrs",
+            "path": "./ruleset/microsoft.mrs",
+            "interval": 86400,
+            "format": "mrs",
+            "proxy": "🚀 代理选择"
+          },
+          "amazon": {
+            "type": "http",
+            "behavior": "domain",
+            "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/amazon.mrs",
+            "path": "./ruleset/amazon.mrs",
+            "interval": 86400,
+            "format": "mrs",
+            "proxy": "🚀 代理选择"
+          },
+          "ebay": {
+            "type": "http",
+            "behavior": "domain",
+            "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/ebay.mrs",
+            "path": "./ruleset/ebay.mrs",
+            "interval": 86400,
+            "format": "mrs",
+            "proxy": "🚀 代理选择"
+          },
+          "cloudflare-ip": {
+            "type": "http",
+            "behavior": "ipcidr",
+            "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/cloudflare.mrs",
+            "path": "./ruleset/cloudflare-ip.mrs",
+            "interval": 86400,
+            "format": "mrs",
+            "proxy": "🚀 代理选择"
+          },
+          "geolocation-cn": {
+            "type": "http",
+            "behavior": "domain",
+            "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/geolocation-cn.mrs",
+            "path": "./ruleset/geolocation-cn.mrs",
+            "interval": 86400,
+            "format": "mrs",
+            "proxy": "🚀 代理选择"
+          },
+          "geolocation-!cn": {
+            "type": "http",
+            "behavior": "domain",
+            "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/geolocation-!cn.mrs",
+            "path": "./ruleset/geolocation-!cn.mrs",
+            "interval": 86400,
+            "format": "mrs",
+            "proxy": "🚀 代理选择"
+          },
+          "cn": {
+            "type": "http",
+            "behavior": "domain",
+            "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/cn.mrs",
+            "path": "./ruleset/cn.mrs",
+            "interval": 86400,
+            "format": "mrs",
+            "proxy": "🚀 代理选择"
+          },
+          "cn-ip": {
+            "type": "http",
+            "behavior": "ipcidr",
+            "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/cn.mrs",
+            "path": "./ruleset/cn-ip.mrs",
+            "interval": 86400,
+            "format": "mrs",
+            "proxy": "🚀 代理选择"
+          }
+        },
+        "rules": [
+          "RULE-SET,category-ads-all,🛑 广告拦截",
+          "RULE-SET,router-management,🏠 私有网络",
+          "RULE-SET,home-lan,🏠 私有网络",
+          "RULE-SET,private,🏠 私有网络",
+          "RULE-SET,private-ip,🏠 私有网络,no-resolve",
+          "DOMAIN,captive.apple.com,DIRECT",
+          "AND,((NETWORK,UDP),(DST-PORT,123),(RULE-SET,time-sync)),DIRECT",
+          "RULE-SET,developer-downloads,📥 开发资源",
+          "RULE-SET,github-copilot,🐱 开发服务",
+          "RULE-SET,google-gemini,🔍 谷歌服务",
+          "RULE-SET,youtube-login,🔍 谷歌服务",
+          "RULE-SET,bing,Ⓜ️ 微软服务",
+          "RULE-SET,onedrive,Ⓜ️ 微软服务",
+          "RULE-SET,envato,🌐 国外服务",
+          "RULE-SET,imdb,🌐 国外服务",
+          "RULE-SET,openai,🤖 AI 服务",
+          "RULE-SET,anthropic,🤖 AI 服务",
+          "RULE-SET,category-ai-chat-!cn,🤖 AI 服务",
+          "AND,((NETWORK,UDP),(DST-PORT,3478),(IP-CIDR,0.0.0.0/0,no-resolve),(RULE-SET,chatgpt-voice,no-resolve)),🤖 AI 服务",
+          "AND,((NETWORK,TCP),(DST-PORT,443),(IP-CIDR,0.0.0.0/0,no-resolve),(RULE-SET,chatgpt-voice,no-resolve)),🤖 AI 服务",
+          "RULE-SET,youtube,📹 油管视频",
+          "RULE-SET,telegram,📲 电报消息",
+          "RULE-SET,telegram-ip,📲 电报消息,no-resolve",
+          "RULE-SET,twitter,🐦 推特/X",
+          "RULE-SET,twitter-ip,🐦 推特/X,no-resolve",
+          "RULE-SET,facebook,📘 Meta 系",
+          "RULE-SET,instagram,📘 Meta 系",
+          "RULE-SET,whatsapp,📘 Meta 系",
+          "RULE-SET,threads,📘 Meta 系",
+          "RULE-SET,messenger,📘 Meta 系",
+          "RULE-SET,meta-accounts,📘 Meta 系",
+          "RULE-SET,facebook-ip,📘 Meta 系,no-resolve",
+          "RULE-SET,discord,🎙️ Discord",
+          "RULE-SET,tiktok,🎵 TikTok",
+          "RULE-SET,reddit,👽 Reddit",
+          "RULE-SET,line,💬 其他社交",
+          "RULE-SET,linkedin,💬 其他社交",
+          "RULE-SET,snap,💬 其他社交",
+          "RULE-SET,pinterest,💬 其他社交",
+          "RULE-SET,tumblr,💬 其他社交",
+          "RULE-SET,netflix,🎬 Netflix",
+          "RULE-SET,netflix-ip,🎬 Netflix,no-resolve",
+          "RULE-SET,disney-cn,🔒 国内服务",
+          "RULE-SET,disney,🧞‍♂️ Disney+",
+          "RULE-SET,apple-tvplus,📺 欧美流媒体",
+          "RULE-SET,hbo,📺 欧美流媒体",
+          "RULE-SET,primevideo,📺 欧美流媒体",
+          "RULE-SET,spotify,📺 欧美流媒体",
+          "RULE-SET,twitch,📺 欧美流媒体",
+          "RULE-SET,dazn,📺 欧美流媒体",
+          "RULE-SET,bahamut,🌏 亚洲流媒体",
+          "RULE-SET,biliintl,🌏 亚洲流媒体",
+          "RULE-SET,niconico,🌏 亚洲流媒体",
+          "RULE-SET,abema,🌏 亚洲流媒体",
+          "RULE-SET,viu,🌏 亚洲流媒体",
+          "RULE-SET,kktv,🌏 亚洲流媒体",
+          "RULE-SET,steam-cn,DIRECT",
+          "RULE-SET,game-download-cn,🔒 国内服务",
+          "AND,((RULE-SET,bulk),(RULE-SET,epicgames)),DIRECT",
+          "AND,((RULE-SET,game-download),(OR,((RULE-SET,epicgames),(DOMAIN-KEYWORD,epicgames)))),DIRECT",
+          "RULE-SET,steam,🎮 Steam",
+          "AND,((RULE-SET,epicgames),(RULE-SET,static-cdn),(DOMAIN-REGEX,^cdn[0-9]*[.])),DIRECT",
+          "RULE-SET,epicgames,🖥️ PC 游戏",
+          "RULE-SET,ea,🖥️ PC 游戏",
+          "RULE-SET,ubisoft,🖥️ PC 游戏",
+          "RULE-SET,blizzard,🖥️ PC 游戏",
+          "RULE-SET,gog,🖥️ PC 游戏",
+          "RULE-SET,riot,🖥️ PC 游戏",
+          "RULE-SET,playstation,🎮 主机游戏",
+          "RULE-SET,xbox,🎮 主机游戏",
+          "RULE-SET,nintendo,🎮 主机游戏",
+          "AND,((RULE-SET,google-cn),(RULE-SET,bulk)),DIRECT",
+          "RULE-SET,google,🔍 谷歌服务",
+          "RULE-SET,google-ip,🔍 谷歌服务,no-resolve",
+          "RULE-SET,icloud,🍏 苹果服务",
+          "AND,((RULE-SET,apple-update),(RULE-SET,apple-cn)),DIRECT",
+          "RULE-SET,apple,🍏 苹果服务",
+          "RULE-SET,docker,🐱 开发服务",
+          "RULE-SET,npmjs,🐱 开发服务",
+          "AND,((RULE-SET,jetbrains-cn),(DOMAIN-KEYWORD,download)),DIRECT",
+          "RULE-SET,jetbrains,🐱 开发服务",
+          "RULE-SET,stackexchange,🐱 开发服务",
+          "RULE-SET,github,🐱 开发服务",
+          "RULE-SET,gitlab,🐱 开发服务",
+          "RULE-SET,atlassian,🐱 开发服务",
+          "RULE-SET,category-netdisk-!cn,📦 网盘存储",
+          "RULE-SET,paypal,💳 购物与金融",
+          "RULE-SET,stripe,💳 购物与金融",
+          "RULE-SET,wise,💳 购物与金融",
+          "RULE-SET,squareup,💳 购物与金融",
+          "RULE-SET,payment-domains,💳 购物与金融",
+          "RULE-SET,category-cryptocurrency,💳 购物与金融",
+          "RULE-SET,crypto-domains,💳 购物与金融",
+          "RULE-SET,cloud-accounts,🐱 开发服务",
+          "RULE-SET,azure-accounts,Ⓜ️ 微软服务",
+          "RULE-SET,aws,🌐 国外服务",
+          "RULE-SET,azure,🌐 国外服务",
+          "RULE-SET,cloudflare,🌐 国外服务",
+          "RULE-SET,digitalocean,🌐 国外服务",
+          "RULE-SET,vercel,🌐 国外服务",
+          "RULE-SET,netlify,🌐 国外服务",
+          "AND,((RULE-SET,ms-cdn),(RULE-SET,microsoft)),DIRECT",
+          "RULE-SET,microsoft,Ⓜ️ 微软服务",
+          "RULE-SET,amazon,💳 购物与金融",
+          "RULE-SET,ebay,💳 购物与金融",
+          "RULE-SET,cloudflare-ip,🌐 国外服务,no-resolve",
+          "RULE-SET,geolocation-cn,🔒 国内服务",
+          "RULE-SET,geolocation-!cn,🌐 国外服务",
+          "RULE-SET,cn,🔒 国内服务",
+          "RULE-SET,cn-ip,🔒 国内服务,no-resolve",
+          "MATCH,🐟 漏网之鱼",
+          "NETWORK,UDP,REJECT"
+        ]
+      }
+    }
+  ]
+}

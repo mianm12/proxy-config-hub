@@ -1,0 +1,48 @@
+sources:
+  metacubex_geosite:
+    id-template: "{name}"
+    url-template: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/{name}.mrs"
+    path-template: "./ruleset/{id}.mrs"
+    provider:
+      type: http
+      behavior: domain
+      format: mrs
+      interval: 86400
+    mihomo:
+      proxy: "🚀 代理选择"
+
+  metacubex_geoip:
+    id-template: "{name}-ip"
+    url-template: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/{name}.mrs"
+    path-template: "./ruleset/{id}.mrs"
+    provider:
+      type: http
+      behavior: ipcidr
+      format: mrs
+      interval: 86400
+    mihomo:
+      proxy: "🚀 代理选择"
+
+  sukka_domain:
+    id-template: "{name}"
+    url-template: "https://ruleset.skk.moe/Clash/domainset/{name}.txt"
+    path-template: "./ruleset/{id}.txt"
+    provider:
+      type: http
+      behavior: domain
+      format: text
+      interval: 86400
+    mihomo:
+      proxy: "🚀 代理选择"
+
+  sukka_classical:
+    id-template: "{name}"
+    url-template: "https://ruleset.skk.moe/Clash/non_ip/{name}.txt"
+    path-template: "./ruleset/{id}.txt"
+    provider:
+      type: http
+      behavior: classical
+      format: text
+      interval: 86400
+    mihomo:
+      proxy: "🚀 代理选择"

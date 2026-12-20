@@ -1,0 +1,34 @@
+name: Pages Build
+
+on:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  artifact:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/cache@v6
+        with:
+          path: |
+            .cache/tools/mihomo
+            .cache/validation/mihomo
+          key: ${{ runner.os }}-${{ runner.arch }}-mihomo-${{ hashFiles('tooling/mihomo.lock.json', 'config/runtime/*.yaml') }}
+      - run: npm ci
+      - run: npm run tools:setup
+      - run: npm run check
+      - run: npm run build:site
+        env:
+          PUBLIC_BASE_URL: ${{ vars.PUBLIC_BASE_URL }}
+      - run: npm run verify:publication
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist/

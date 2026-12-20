@@ -1,0 +1,85 @@
+id: developer
+
+groups:
+  - { id: developer_service, name: "🐱 开发服务", template: landing_first }
+  - { id: developer_downloads, name: "📥 开发资源", template: proxy_service }
+  - { id: storage_service, name: "📦 网盘存储", template: proxy_service }
+
+rule-blocks:
+  # 只匹配独立文件主机。Hub、推理、代码仓库和兼有鉴权的 Registry 维持账号出口。
+  - id: downloads
+    target: developer_downloads
+    providers:
+      - id: developer-downloads
+        provider: { type: inline, behavior: domain, format: yaml }
+        mihomo:
+          payload:
+            - us.aws.cdn.hf.co
+            - us.gcp.cdn.hf.co
+            - transfer.xethub.hf.co
+            - transfer.xethub-eu.hf.co
+            - cdn-lfs-us-1.hf.co
+            - cdn-lfs-eu-1.hf.co
+            - cdn-lfs.huggingface.co
+            - release-assets.githubusercontent.com
+            - github-production-release-asset-2e65be.s3.amazonaws.com
+            - pkg-containers.githubusercontent.com
+            - production.cloudflare.docker.com
+            - docker-images-prod.6aa30f8b08e16409b46e0173d6de2f56.r2.cloudflarestorage.com
+            - files.pythonhosted.org
+            - download.pytorch.org
+            - download.jetbrains.com
+            - download-cdn.jetbrains.com
+            - static.crates.io
+            - static.rust-lang.org
+            - repo.maven.apache.org
+            - repo1.maven.org
+
+  - id: copilot
+    target: developer_service
+    providers:
+      - { source: metacubex_geosite, name: github-copilot }
+
+  - id: registries
+    target: developer_service
+    providers:
+      - { source: metacubex_geosite, name: docker }
+      - { source: metacubex_geosite, name: npmjs }
+
+  - id: jetbrains_downloads
+    target: DIRECT
+    providers:
+      - { source: metacubex_geosite, name: jetbrains@cn, id: jetbrains-cn, emit-rule: false }
+    rules:
+      - raw: "AND,((RULE-SET,jetbrains-cn),(DOMAIN-KEYWORD,download)),DIRECT"
+
+  - id: services
+    target: developer_service
+    providers:
+      - { source: metacubex_geosite, name: jetbrains }
+      - { source: metacubex_geosite, name: stackexchange }
+      - { source: metacubex_geosite, name: github }
+      - { source: metacubex_geosite, name: gitlab }
+      - { source: metacubex_geosite, name: atlassian }
+
+  - id: storage
+    target: storage_service
+    providers:
+      - { source: metacubex_geosite, name: category-netdisk-!cn }
+
+constraints:
+  - before: developer-downloads
+    after: category-ai-chat-!cn
+    reason: Hugging Face 文件传输优先于模型主站
+  - before: developer-downloads
+    after: github
+    reason: 发布包和容器文件优先于代码仓库
+  - before: developer-downloads
+    after: docker
+    reason: 镜像文件优先于 Docker 账号和 Registry
+  - before: github-copilot
+    after: category-ai-chat-!cn
+    reason: GitHub Copilot 与 GitHub 登录共用开发服务
+  - before: category-netdisk-!cn
+    after: aws
+    reason: Dropbox Paper 附件优先于通用 AWS 托管规则

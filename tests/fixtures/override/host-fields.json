@@ -1,0 +1,44 @@
+{
+  "cases": [
+    {
+      "name": "宿主字段与已有 runtime 字段透传",
+      "config": {
+        "profile-name": "fixture-profile",
+        "ipv6": false,
+        "dns": {
+          "ipv6": true,
+          "nameserver": ["192.0.2.53"],
+          "nameserver-policy": {
+            "captive.apple.com": ["192.0.2.57"],
+            "time.apple.com": ["192.0.2.58"],
+            "asusrouter.com": ["192.0.2.54"],
+            "rule-set:home-lan": ["192.0.2.56"],
+            "rule-set:router-management": ["dhcp://fixture-interface"]
+          },
+          "direct-nameserver": ["192.0.2.55"],
+          "direct-nameserver-follow-policy": false,
+          "fake-ip-filter": ["+.example.invalid"]
+        },
+        "geox-url": {
+          "geoip": "https://example.invalid/geoip.dat",
+          "geosite": "https://example.invalid/geosite.dat",
+          "mmdb": "https://example.invalid/country.mmdb",
+          "asn": "https://example.invalid/GeoLite2-ASN.mmdb"
+        },
+        "mixed-port": 22227,
+        "profile": { "store-selected": true, "store-fake-ip": true },
+        "allow-lan": false,
+        "sniffer": { "skip-dst-address": ["192.0.2.0/24"] },
+        "rules": ["MATCH,DIRECT"],
+        "tun": { "enable": true, "stack": "gvisor", "mtu": 1400 },
+        "experimental": { "fixture-flag": true },
+        "proxy-providers": {
+          "fixture-provider": { "type": "http", "url": "https://example.invalid/subscription" }
+        },
+        "proxies": [
+          { "name": "香港-Host-01", "type": "socks5", "server": "192.0.2.60", "port": 1080 }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+id: core
+
+groups:
+  - { id: ad_block, name: "🛑 广告拦截", template: reject_first }
+  - { id: private, name: "🏠 私有网络", template: direct_first }
+
+rule-blocks:
+  - id: ads
+    target: ad_block
+    providers:
+      - { source: metacubex_geosite, name: category-ads-all }
+
+  - id: private
+    target: private
+    providers:
+      # 域名与 DNS 共用 manifest 指定的品牌映射，当前位置决定分流顺序。
+      - { generated: router_management }
+      # 家庭域名和本地 /24 的反向解析域同时用于 DNS、Fake-IP 排除与私有网络分流。
+      - id: home-lan
+        provider: { type: inline, behavior: domain, format: yaml }
+        mihomo:
+          payload: ["+.lan", "+.home.arpa", "+.50.168.192.in-addr.arpa"]
+      - { source: metacubex_geosite, name: private }
+      - { source: metacubex_geoip, name: private, no-resolve: true }
