@@ -572,6 +572,10 @@ var ProxyConfig = (() => {
       hidden: true,
       proxies: groups.filter((g) => !g.hidden).map((g) => g.name)
     });
+    for (const group of groups) {
+      const icon = plan.icons[group.name];
+      if (typeof icon === "string") group.icon = icon;
+    }
     return { groups, providers, top };
   }
 
@@ -1079,6 +1083,40 @@ var PLAN = {
       ]
     }
   ],
+  "icons": {
+    "落地": "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Domestic.png",
+    "中转": "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Round_Robin.png",
+    "自建": "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Server.png",
+    "自动中转": "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Loop.png",
+    "自动选择": "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Auto.png",
+    "其他": "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Global.png",
+    "香港": "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Hong_Kong.png",
+    "日本": "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Japan.png",
+    "美国": "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/United_States.png",
+    "新加坡": "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Singapore.png",
+    "台湾": "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Taiwan.png",
+    "韩国": "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Korea.png",
+    "广告拦截": "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Advertising.png",
+    "GLOBAL": "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Area.png",
+    "默认代理": "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Proxy.png",
+    "AI": "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/AI.png",
+    "社交": "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Telegram.png",
+    "金融": "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Cryptocurrency_1.png",
+    "开发服务": "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Codex.png",
+    "下载": "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Download.png",
+    "流媒体": "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Streaming.png",
+    "Steam 访问": "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Steam.png",
+    "Google": "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Google_Search.png",
+    "微软": "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Microsoft.png",
+    "Apple": "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Apple_2.png",
+    "漏网之鱼": "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Final.png",
+    "香港自动": "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Hong_Kong.png",
+    "日本自动": "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Japan.png",
+    "美国自动": "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/United_States.png",
+    "新加坡自动": "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Singapore.png",
+    "台湾自动": "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Taiwan.png",
+    "韩国自动": "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Korea.png"
+  },
   "regions": [
     {
       "name": "香港",

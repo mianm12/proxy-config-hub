@@ -44,42 +44,42 @@ test-timeout = 5
 
 [Proxy Group]
 # 没有自建时，给「默认代理」选「自动选择」或可用地区。没有两跳时，把选了「落地」的业务切到「默认代理」。
-默认代理 = select,自建,自动选择,落地,香港,日本,美国,新加坡,台湾,韩国,其他
-AI = select,落地,默认代理,自建,香港,日本,美国,新加坡,台湾,韩国,其他
-社交 = select,落地,默认代理,自建,香港,日本,美国,新加坡,台湾,韩国,其他
-金融 = select,落地,默认代理,自建,香港,日本,美国,新加坡,台湾,韩国,其他
-开发服务 = select,落地,默认代理,自建,香港,日本,美国,新加坡,台湾,韩国,其他
-下载 = select,默认代理,香港,日本,美国,新加坡,台湾,韩国,其他,自建,落地,DIRECT
-流媒体 = select,默认代理,香港,日本,美国,新加坡,台湾,韩国,其他,自建,落地,DIRECT
-Steam 访问 = select,默认代理,香港,日本,美国,新加坡,台湾,韩国,其他,自建,落地,DIRECT
-Google = select,落地,默认代理,自建,香港,日本,美国,新加坡,台湾,韩国,其他
-微软 = select,落地,默认代理,自建,香港,日本,美国,新加坡,台湾,韩国,其他,DIRECT
-Apple = select,落地,默认代理,自建,香港,日本,美国,新加坡,台湾,韩国,其他,DIRECT
-漏网之鱼 = select,默认代理,落地,自建,香港,日本,美国,新加坡,台湾,韩国,其他,DIRECT,REJECT
+默认代理 = select,自建,自动选择,落地,香港,日本,美国,新加坡,台湾,韩国,其他,img-url=https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Proxy.png
+AI = select,落地,默认代理,自建,香港,日本,美国,新加坡,台湾,韩国,其他,img-url=https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/AI.png
+社交 = select,落地,默认代理,自建,香港,日本,美国,新加坡,台湾,韩国,其他,img-url=https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Telegram.png
+金融 = select,落地,默认代理,自建,香港,日本,美国,新加坡,台湾,韩国,其他,img-url=https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Cryptocurrency_1.png
+开发服务 = select,落地,默认代理,自建,香港,日本,美国,新加坡,台湾,韩国,其他,img-url=https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Codex.png
+下载 = select,默认代理,香港,日本,美国,新加坡,台湾,韩国,其他,自建,落地,DIRECT,img-url=https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Download.png
+流媒体 = select,默认代理,香港,日本,美国,新加坡,台湾,韩国,其他,自建,落地,DIRECT,img-url=https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Streaming.png
+Steam 访问 = select,默认代理,香港,日本,美国,新加坡,台湾,韩国,其他,自建,落地,DIRECT,img-url=https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Steam.png
+Google = select,落地,默认代理,自建,香港,日本,美国,新加坡,台湾,韩国,其他,img-url=https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Google_Search.png
+微软 = select,落地,默认代理,自建,香港,日本,美国,新加坡,台湾,韩国,其他,DIRECT,img-url=https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Microsoft.png
+Apple = select,落地,默认代理,自建,香港,日本,美国,新加坡,台湾,韩国,其他,DIRECT,img-url=https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Apple_2.png
+漏网之鱼 = select,默认代理,落地,自建,香港,日本,美国,新加坡,台湾,韩国,其他,DIRECT,REJECT,img-url=https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Final.png
 
 # 业务选「落地」才走两跳。「落地节点」只选末端，不按地区再分组。
-落地节点 = select,exits
-中转 = select,自动中转,relays
-自建 = select,relays
+落地节点 = select,exits,img-url=https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Domestic.png
+中转 = select,自动中转,relays,img-url=https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Round_Robin.png
+自建 = select,relays,img-url=https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Server.png
 
 # 地区首项自动，其后可逐个手选。其他地区只供手选。
-香港 = select,香港自动,hk
-日本 = select,日本自动,jp
-美国 = select,美国自动,us
-新加坡 = select,新加坡自动,sg
-台湾 = select,台湾自动,tw
-韩国 = select,韩国自动,kr
-其他 = select,other
+香港 = select,香港自动,hk,img-url=https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Hong_Kong.png
+日本 = select,日本自动,jp,img-url=https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Japan.png
+美国 = select,美国自动,us,img-url=https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/United_States.png
+新加坡 = select,新加坡自动,sg,img-url=https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Singapore.png
+台湾 = select,台湾自动,tw,img-url=https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Taiwan.png
+韩国 = select,韩国自动,kr,img-url=https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Korea.png
+其他 = select,other,img-url=https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Global.png
 
 # 自动中转按候选顺序选择首个可用节点。手动指定中转时不回退。
-自动中转 = fallback,relays,interval = 120,max-timeout = 5000
-自动选择 = url-test,hk_auto,jp_auto,us_auto,sg_auto,tw_auto,kr_auto,interval = 300,tolerance = 50
-香港自动 = url-test,hk_auto,interval = 300,tolerance = 50
-日本自动 = url-test,jp_auto,interval = 300,tolerance = 50
-美国自动 = url-test,us_auto,interval = 300,tolerance = 50
-新加坡自动 = url-test,sg_auto,interval = 300,tolerance = 50
-台湾自动 = url-test,tw_auto,interval = 300,tolerance = 50
-韩国自动 = url-test,kr_auto,interval = 300,tolerance = 50
+自动中转 = fallback,relays,interval = 120,max-timeout = 5000,img-url=https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Loop.png
+自动选择 = url-test,hk_auto,jp_auto,us_auto,sg_auto,tw_auto,kr_auto,interval = 300,tolerance = 50,img-url=https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Auto.png
+香港自动 = url-test,hk_auto,interval = 300,tolerance = 50,img-url=https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Hong_Kong.png
+日本自动 = url-test,jp_auto,interval = 300,tolerance = 50,img-url=https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Japan.png
+美国自动 = url-test,us_auto,interval = 300,tolerance = 50,img-url=https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/United_States.png
+新加坡自动 = url-test,sg_auto,interval = 300,tolerance = 50,img-url=https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Singapore.png
+台湾自动 = url-test,tw_auto,interval = 300,tolerance = 50,img-url=https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Taiwan.png
+韩国自动 = url-test,kr_auto,interval = 300,tolerance = 50,img-url=https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Korea.png
 
 [Proxy Chain]
 # 第一跳由「中转」选择，第二跳由「落地节点」选择。
