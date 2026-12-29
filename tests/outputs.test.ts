@@ -44,7 +44,7 @@ const config = profile.parse(result);
 const groups = config["proxy-groups"];
 const names = groups.map((g) => g.name);
 const filters = new Map(
-  [...loon.matchAll(/^(\w+) = NameRegex,FilterKey="\(\?i\)(.+)"$/gm)].map(
+  [...loon.matchAll(/^(\w+) = NameRegex, FilterKey = "\(\?i\)(.+)"$/gm)].map(
     (m) => [m[1], new RegExp(m[2] ?? "(?!)", "iu")] as const,
   ),
 );
@@ -188,7 +188,10 @@ describe("实际发布文件", () => {
     expect(new Set(labels).size).toBe(lines.length);
     const known = new Set(["DIRECT", "REJECT", ...labels, ...filters.keys()]);
     for (const line of lines) {
-      const fields = line.split(" = ")[1]?.split(",") ?? [];
+      const fields = line
+        .slice(line.indexOf("=") + 1)
+        .split(",")
+        .map((field) => field.trim());
       expect(fields.length).toBeGreaterThan(1);
       for (const item of fields) {
         if (!item.includes("=") && !["select", "url-test", "fallback"].includes(item))
@@ -196,7 +199,7 @@ describe("实际发布文件", () => {
       }
     }
     for (const rule of split("Remote Rule"))
-      expect(known.has(/,policy=([^,]+)/.exec(rule)?.[1]), rule).toBe(true);
+      expect(known.has(/, policy=([^,]+)/.exec(rule)?.[1]), rule).toBe(true);
     for (const rule of split("Rule"))
       expect(
         known.has(
@@ -216,7 +219,7 @@ describe("实际发布文件", () => {
     expect(loon).toMatch(
       /^Main = https:\/\/example\.com\/[^,\n]+,parser-enabled=false,enabled=false$/m,
     );
-    expect(loon).toContain("落地 = 中转,落地节点,udp=true");
+    expect(loon).toContain("落地 = 中转,落地节点, udp=true");
     expect(loon).toMatch(/^FINAL,/m);
     expect(config.rules.some((r) => r.startsWith("MATCH,"))).toBe(true);
   });

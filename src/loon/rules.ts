@@ -5,7 +5,7 @@ export function loonRules(policy: Policy, native: Record<string, string[]>, temp
   const remote: string[] = [];
   const sources = new Map<string, string>();
   for (const line of templates) {
-    const id = /,policy=\{\{([^,{}]+)\}\}(?:,|$)/.exec(line)?.[1];
+    const id = /,\s*policy=\{\{([^,{}]+)\}\}(?:,|$)/.exec(line)?.[1];
     if (!id) throw new Error("Loon 远程规则需要 policy={{标识}}");
     if (sources.has(id)) throw new Error(`重复的 Loon 远程规则「${id}」`);
     if (Object.hasOwn(policy["rule-sets"], id))

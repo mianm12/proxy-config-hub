@@ -35,7 +35,7 @@ function filters(nodes: NodeConfig) {
   const price = multiplierPattern(atLeast(nodes.manualFrom));
   const filter = (key: string, exclude: string, include = "") =>
     key +
-    ' = NameRegex,FilterKey="(?i)^(?!.*(?:' +
+    ' = NameRegex, FilterKey = "(?i)^(?!.*(?:' +
     exclude +
     ")).*" +
     include +
@@ -108,7 +108,7 @@ export function loonProfile(template: string, nodes: NodeConfig, policy: Policy)
       rows
         .map((line) => {
           const policy =
-            /,policy=([^,]+)/.exec(line)?.[1] ??
+            /,\s*policy=([^,]+)/.exec(line)?.[1] ??
             line
               .replace(/,no-resolve$/, "")
               .split(",")
