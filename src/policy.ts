@@ -1,53 +1,43 @@
 import { z } from "zod";
+import { matches, ruleSets, rulesFor } from "./rules.ts";
 
 const name = z
   .string()
   .trim()
   .regex(/^[^,={}\r\n]+$/);
-const source = z
-  .string()
-  .regex(/^[\p{L}\p{N}][\p{L}\p{N}_.!@-]*$/u, "请填写来源标识或不含出口的域名、IP 条件")
+// Loon 用逗号分隔策略组选项，链接中的逗号需编码为 %2C。
+const icon = z
+  .url({ protocol: /^https$/ })
   .refine(
-    (id) => id !== "game_download" && id !== "chatgpt_voice",
-    "语音和 Steam 下载请使用 native",
+    (url) => /^https:\/\/[^\s,]+$/i.test(url),
+    "图标请填写完整的 HTTPS 链接，空格和逗号需编码",
   );
-const ipv4 = z.cidrv4();
-const ipv6 = z.cidrv6();
-const condition = z.string().refine((value) => {
-  if (/^DOMAIN(?:-SUFFIX|-KEYWORD)?,[^,\s{}]+$/.test(value)) return true;
-  const cidr = /^IP-CIDR(6)?,([^,]+)(?:,no-resolve)?$/.exec(value);
-  return cidr !== null && (cidr[1] ? ipv6 : ipv4).safeParse(cidr[2]).success;
-}, "请填写不含出口的域名或 IP 条件");
-const loonOnly = z.strictObject({
-  loon: z.union([condition, z.string().regex(/^DOMAIN-WILDCARD,[^,\s{}]+$/)]),
+
+const probes = z.strictObject({
+  auto: z.strictObject({ interval: z.int().positive(), tolerance: z.int().nonnegative() }),
+  relay: z.strictObject({ interval: z.int().positive() }),
+  mihomo: z.strictObject({
+    url: z.url({ protocol: /^https?$/ }),
+    "expected-status": z.int().min(100).max(599),
+    "relay-lazy": z.boolean(),
+  }),
+  loon: z.strictObject({ "relay-timeout-ms": z.int().positive() }),
 });
 
 const schema = z.strictObject({
   menus: z.record(name, z.array(name).min(1)),
-  groups: z.array(z.strictObject({ name, menu: name })).min(1),
-  "rule-sets": z.record(source, z.array(condition).min(1)).default({}),
-  routes: z
-    .array(
-      z.union([
-        z.strictObject({ to: name, match: z.array(z.union([source, condition, loonOnly])).min(1) }),
-        z.strictObject({ native: z.enum(["ads", "final"]) }),
-        z.strictObject({ native: z.enum(["chatgpt_voice", "steam"]), to: name }),
-      ]),
-    )
-    .min(1),
+  groups: z.array(z.strictObject({ name, menu: name, icon: icon.optional() })).min(1),
+  "generated-icons": z.record(name, icon).default({}),
+  probes,
+  routes: z.array(z.strictObject({ to: name, match: matches })).min(1),
+  "rule-sets": ruleSets,
 });
 
-export type Policy = z.infer<typeof schema>;
+export type Policy = ReturnType<typeof parsePolicy>;
 
-function checkTarget(policy: Policy, to: string) {
-  if (to !== "DIRECT" && to !== "REJECT" && !policy.groups.some((group) => group.name === to)) {
-    throw new Error(`未知分流目标「${to}」`);
-  }
-}
-
-export function parsePolicy(value: unknown, regions: readonly string[] = []): Policy {
-  const policy = schema.parse(value);
-  const { menus, groups, routes } = policy;
+export function parsePolicy(value: unknown, regions: readonly string[] = []) {
+  const { routes, ...policy } = schema.parse(value);
+  const { menus, groups } = policy;
   const candidates = new Set([
     "DIRECT",
     "REJECT",
@@ -99,47 +89,17 @@ export function parsePolicy(value: unknown, regions: readonly string[] = []): Po
   }
   for (const group of groups) visit(group.name);
 
-  const seen = new Set<string>();
-  for (const route of routes) {
-    if ("to" in route) checkTarget(policy, route.to);
-    if ("native" in route) {
-      if (seen.has(route.native)) throw new Error(`重复的原生规则「${route.native}」`);
-      seen.add(route.native);
-      if (route.native === "final" && route !== routes.at(-1)) {
-        throw new Error("final 必须位于 routes 末尾");
-      }
-    }
+  const targets = new Set(["DIRECT", "REJECT", "广告拦截", ...groups.map((group) => group.name)]);
+  for (const { to, match } of routes) {
+    if (to === "广告拦截" && match.some((entry) => entry.loon.length))
+      throw new Error("广告拦截组仅供 mihomo 使用");
+    if (!targets.has(to)) throw new Error(`未知分流目标「${to}」`);
   }
-  return policy;
-}
-
-// 两端的 IP 条件均把出口放在 no-resolve 前面。
-export function withTarget(condition: string, to: string): string {
-  const option = ",no-resolve";
-  return condition.startsWith("IP-CIDR") && condition.endsWith(option)
-    ? condition.slice(0, -option.length) + "," + to + option
-    : condition + "," + to;
-}
-
-export function nativeRules(
-  policy: Policy,
-  native: Record<string, string[]>,
-  id: string,
-  to?: string,
-): string[] {
-  const lines = native[id];
-  if (!lines?.length) throw new Error(`缺少原生规则「${id}」`);
-  const token = id === "private" ? "{{private}}" : "{{to}}";
-  if (to && !lines.some((line) => line.includes(token))) {
-    throw new Error(`原生规则「${id}」缺少 ${token}`);
-  }
-  return lines.map((line) => {
-    const rule = to ? line.replaceAll(token, () => to) : line;
-    if (/\{\{|\}\}/.test(rule)) throw new Error(`原生规则「${id}」有未解析占位符`);
-    // 即使是 AND 等嵌套条件，目标仍在最末一列或 no-resolve 前一列。
-    const fields = rule.split(",");
-    const target = fields.at(fields.at(-1) === "no-resolve" ? -2 : -1) ?? "";
-    if (id !== "ads" || target !== "广告拦截") checkTarget(policy, target);
-    return rule;
-  });
+  return {
+    ...policy,
+    routes: {
+      mihomo: rulesFor("mihomo", routes, policy["rule-sets"]),
+      loon: rulesFor("loon", routes, policy["rule-sets"]),
+    },
+  };
 }

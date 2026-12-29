@@ -1,0 +1,89 @@
+# Loon 远程规则目录。左侧是分流中使用的标识，tag 是客户端显示名。
+# 改来源只改 url。出口和优先级由 policy.yaml 的 routes 决定。
+
+private: {tag: 局域网, url: https://raw.githubusercontent.com/sddpljx/split-rules/main/rules/geo/geosite/private.list}
+
+# AI 和语音 IP。
+category-ai-!cn: {tag: AI 服务, url: https://raw.githubusercontent.com/kaze-kaze/routing-rules/release/surge/upstream/v2fly/category-ai-!cn.list}
+chatgpt_voice: {tag: ChatGPT 语音 IP, url: https://ruleset.skk.moe/LegacyClashPremium/ip/ai.txt}
+
+# X、Facebook、Telegram 的订阅同时包含 IP 规则。
+category-social-media-!cn: {tag: 社交合集, url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/category-social-media-!cn.list}
+meta: {tag: Meta, url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/meta.list}
+discord: {tag: Discord, url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/discord.list}
+reddit: {tag: Reddit, url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/reddit.list}
+tiktok: {tag: TikTok, url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/tiktok.list}
+line: {tag: LINE, url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/line.list}
+signal: {tag: Signal, url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/signal.list}
+snap: {tag: Snapchat, url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/snap.list}
+pinterest: {tag: Pinterest, url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/pinterest.list}
+telegram: {tag: Telegram, url: https://raw.githubusercontent.com/dler-io/Rules/main/Surge/Surge%203/Provider/Telegram.list}
+facebook: {tag: Facebook, url: https://raw.githubusercontent.com/sddpljx/split-rules/main/rules/geo/geosite/facebook.list}
+twitter: {tag: X, url: https://raw.githubusercontent.com/sddpljx/split-rules/main/rules/geo/geosite/twitter.list}
+
+# YouTube 及其播放资源归流媒体。Netflix 订阅同时包含域名和 IP。
+youtube: {tag: YouTube, url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/youtube.list}
+netflix: {tag: Netflix, url: https://raw.githubusercontent.com/sddpljx/split-rules/main/rules/geo/geosite/netflix.list}
+disney: {tag: Disney 与 Hulu, url: https://raw.githubusercontent.com/kaze-kaze/routing-rules/release/surge/upstream/v2fly/disney.list}
+hbo: {tag: HBO, url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/hbo.list}
+primevideo: {tag: Prime Video, url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/primevideo.list}
+twitch: {tag: Twitch, url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/twitch.list}
+spotify: {tag: Spotify, url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/spotify.list}
+vimeo: {tag: Vimeo, url: https://raw.githubusercontent.com/kaze-kaze/routing-rules/release/surge/upstream/v2fly/vimeo.list}
+
+# 网盘、容器镜像和 Google。
+category-netdisk-!cn: {tag: 境外网盘, url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/category-netdisk-!cn.list}
+category-container: {tag: 容器镜像, url: https://raw.githubusercontent.com/kaze-kaze/routing-rules/release/surge/upstream/v2fly/category-container.list}
+google: {tag: Google 服务, url: https://raw.githubusercontent.com/kaze-kaze/routing-rules/release/surge/upstream/v2fly/google.list}
+
+# 支付和交易入口。
+paypal: {tag: PayPal, url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/paypal.list}
+category-cryptocurrency: {tag: 加密货币, url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/category-cryptocurrency.list}
+futu: {tag: 富途与 moomoo, url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/futu.list}
+longbridge: {tag: 长桥, url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/longbridge.list}
+
+# 更新、联网检测和国内服务直连。
+category-ntp: {tag: 网络校时, url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/category-ntp.list}
+connectivity-check: {tag: 联网检测, url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/connectivity-check.list}
+apple-update: {tag: Apple 更新, url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/apple-update.list}
+win-update: {tag: Windows 更新, url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/win-update.list}
+category-games@cn: {tag: 国内游戏, url: https://raw.githubusercontent.com/kaze-kaze/routing-rules/release/surge/upstream/v2fly/category-games@cn.list}
+apple@cn: {tag: Apple 中国, url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/apple@cn.list}
+microsoft@cn: {tag: 微软中国, url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/microsoft@cn.list}
+nvidia@cn: {tag: NVIDIA 中国, url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/nvidia@cn.list}
+cn: {tag: 国内域名, url: https://raw.githubusercontent.com/Loyalsoldier/surge-rules/release/ruleset/direct.txt}
+
+# 支付、银行、证券和购物。
+stripe: {tag: Stripe 与 Link, url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/stripe.list}
+wise: {tag: Wise, url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/wise.list}
+squareup: {tag: Square 与 Cash App, url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/squareup.list}
+visa: {tag: Visa, url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/visa.list}
+mastercard: {tag: Mastercard, url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/mastercard.list}
+hsbc: {tag: 汇丰, url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/hsbc.list}
+standardchartered: {tag: 渣打, url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/standardchartered.list}
+n26: {tag: N26, url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/n26.list}
+ifast: {tag: iFAST, url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/ifast.list}
+ibkr: {tag: 盈透证券, url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/ibkr.list}
+schwab: {tag: 嘉信理财, url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/schwab.list}
+ebay: {tag: eBay, url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/ebay.list}
+shopify: {tag: Shopify, url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/shopify.list}
+shopee: {tag: Shopee, url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/shopee.list}
+walmart: {tag: Walmart, url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/walmart.list}
+
+game_download: {tag: Steam 下载, url: https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/classical/PfSteamDownloadWorld.list}
+
+# 下载。
+category-game-platforms-download: {tag: 游戏平台下载, url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/category-game-platforms-download.list}
+download: {tag: 通用下载, url: https://raw.githubusercontent.com/AlexKris/rules/main/loon/domainset/download.list}
+
+# 开发服务。GitHub 上游已包含 npm 主站。
+github: {tag: GitHub, url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/github.list}
+gitlab: {tag: GitLab, url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/gitlab.list}
+atlassian: {tag: Atlassian 与 Bitbucket, url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/atlassian.list}
+jetbrains: {tag: JetBrains, url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/jetbrains.list}
+stackexchange: {tag: Stack Exchange, url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/stackexchange.list}
+docker: {tag: Docker, url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/docker.list}
+
+microsoft: {tag: 微软服务, url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/microsoft.list}
+apple: {tag: Apple 服务, url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/apple.list}
+geolocation-!cn: {tag: 其他境外域名, url: https://raw.githubusercontent.com/Loyalsoldier/surge-rules/release/ruleset/proxy.txt}

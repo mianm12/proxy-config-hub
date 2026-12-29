@@ -1,59 +1,54 @@
-import { nativeRules, type Policy, withTarget } from "../policy.ts";
+import { z } from "zod";
+import type { Policy } from "../policy.ts";
+import { ruleId, withTarget } from "../rules.ts";
 
-export function loonRules(policy: Policy, native: Record<string, string[]>, templates: string[]) {
-  const local: string[] = [];
-  const remote: string[] = [];
-  const sources = new Map<string, string>();
-  for (const line of templates) {
-    const id = /,\s*policy=\{\{([^,{}]+)\}\}(?:,|$)/.exec(line)?.[1];
-    if (!id) throw new Error("Loon 远程规则需要 policy={{标识}}");
-    if (sources.has(id)) throw new Error(`重复的 Loon 远程规则「${id}」`);
-    if (Object.hasOwn(policy["rule-sets"], id))
-      throw new Error(`自定义集合「${id}」与 Loon 上游重名`);
-    sources.set(id, line);
+const sources = z.record(
+  ruleId,
+  z.strictObject({
+    tag: z
+      .string()
+      .trim()
+      .regex(/^[^,={}\r\n]+$/),
+    url: z.url({ protocol: /^https?$/ }).regex(/^[^,\s{}]+$/, "地址中的逗号和空格请编码"),
+  }),
+);
+export type LoonSources = z.infer<typeof sources>;
+
+export function parseLoonSources(input: unknown) {
+  return sources.parse(input);
+}
+
+// 两个段独立保留分流顺序，按出口分段便于直接检查成品。
+function section() {
+  const lines: string[] = [];
+  let previous = "";
+  return {
+    lines,
+    add(to: string, line: string) {
+      if (previous && previous !== to) lines.push("");
+      lines.push(line);
+      previous = to;
+    },
+  };
+}
+
+export function loonRules(policy: Policy, sources: LoonSources) {
+  for (const key of Object.keys(sources)) {
+    if (Object.hasOwn(policy["rule-sets"], key))
+      throw new Error(`自定义集合「${key}」与 Loon 上游重名`);
   }
-
-  function subscribe(id: string, to: string) {
-    const line = sources.get(id);
-    if (!line) throw new Error(`缺少 Loon 远程规则「${id}」`);
-    const rule = line.replace(`{{${id}}}`, () => to);
-    if (/\{\{|\}\}/.test(rule)) throw new Error(`Loon 远程规则「${id}」有未解析占位符`);
-    remote.push(rule);
-  }
-
-  // 只遍历一次业务顺序，让本地和远程各自保留相对顺序。
-  for (const route of policy.routes) {
-    if ("native" in route) {
-      switch (route.native) {
-        case "ads":
-          break;
-        case "chatgpt_voice":
-          subscribe("chatgpt_voice", route.to);
-          break;
-        case "steam":
-          local.push(...nativeRules(policy, native, "steam", route.to));
-          subscribe("game_download", route.to);
-          break;
-        case "final":
-          local.push(...nativeRules(policy, native, "final"));
-          break;
-      }
-      continue;
-    }
-
-    const { match, to } = route;
-    for (const item of match) {
-      if (typeof item !== "string") {
-        local.push(withTarget(item.loon, to));
-      } else if (item.includes(",")) {
-        local.push(withTarget(item, to));
-      } else if (Object.hasOwn(policy["rule-sets"], item)) {
-        for (const rule of policy["rule-sets"][item] ?? []) local.push(withTarget(rule, to));
-      } else {
-        if (item === "private") local.push(...nativeRules(policy, native, item, to));
-        subscribe(item, to);
-      }
+  const local = section();
+  const remote = section();
+  for (const rule of policy.routes.loon) {
+    const { to } = rule;
+    if ("source" in rule) {
+      const entry = Object.hasOwn(sources, rule.source) ? sources[rule.source] : undefined;
+      if (!entry) throw new Error(`loon-sources.yaml 缺少「${rule.source}」的地址与标签`);
+      remote.add(to, `${entry.url}, policy=${to}, tag=${entry.tag}, enabled=true`);
+    } else {
+      const conditions = "set" in rule ? rule.payload : [rule.condition];
+      for (const condition of conditions) local.add(to, withTarget(condition, to));
     }
   }
-  return { local, remote };
+  return { local: local.lines, remote: remote.lines };
 }

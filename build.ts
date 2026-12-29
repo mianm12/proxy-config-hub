@@ -1,27 +1,33 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { build } from "esbuild";
 import { parse } from "yaml";
+import { z } from "zod";
 import { parseNodes } from "./src/settings.ts";
 import { parsePolicy } from "./src/policy.ts";
 import { mihomoPlan } from "./src/mihomo/plan.ts";
 import { loonProfile } from "./src/loon/profile.ts";
+import { parseLoonSources } from "./src/loon/rules.ts";
 import { preview } from "./src/preview.ts";
 
+z.config(z.locales.zhCN());
 const text = (file: string) => readFileSync(file, "utf8");
-function input<T>(file: string, read: (data: unknown) => T): T {
+const yaml = (source: string): unknown => parse(source, { merge: true, uniqueKeys: true });
+function input<T>(file: string, read: (source: string) => T): T {
   try {
-    return read(parse(text(file), { merge: true, uniqueKeys: true }) as unknown);
+    return read(text(file));
   } catch (error) {
-    throw new Error(
-      file + " 配置无效\n" + (error instanceof Error ? error.message : String(error)),
-      { cause: error },
-    );
+    if (!(error instanceof Error)) throw error;
+    const message = error instanceof z.ZodError ? z.prettifyError(error) : error.message;
+    console.error(file + " 配置无效\n" + message);
+    process.exit(1);
   }
 }
-const nodes = input("config/nodes.yaml", parseNodes);
-const policy = input("config/policy.yaml", (v) => parsePolicy(v, nodes.regions));
-const plan = input("config/mihomo.yaml", (v) => mihomoPlan(v, policy, nodes.regions));
-const profile = loonProfile(text("config/loon.lcf"), nodes, policy);
+
+const nodes = input("config/nodes.yaml", (v) => parseNodes(yaml(v)));
+const policy = input("config/policy.yaml", (v) => parsePolicy(yaml(v), nodes.regions));
+const sources = input("config/loon-sources.yaml", (v) => parseLoonSources(yaml(v)));
+const plan = input("config/native/mihomo.yaml", (v) => mihomoPlan(yaml(v), policy, nodes.regions));
+const profile = input("config/native/loon.lcf", (v) => loonProfile(v, nodes, policy, sources));
 const license = text("data/UNICODE-LICENSE.txt").trim();
 const json = (value: unknown) => JSON.stringify(value, null, 2);
 

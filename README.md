@@ -98,12 +98,12 @@ TUN 默认关闭，按设备开启后使用自动路由和严格路由。内核�
 https://raw.githubusercontent.com/mianm12/proxy-config-hub/dist/loon.lcf
 ```
 
-也可以选择「从文件导入」，打开下载好的 `loon.lcf` 或本地构建的 `dist/loon.lcf`。源码里的 `config/loon.lcf` 仍含构建占位符。
+也可以选择「从文件导入」，打开下载好的 `loon.lcf` 或本地构建的 `dist/loon.lcf`。源码里的 `config/native/loon.lcf` 是无业务分流的底稿，单独加载时默认拒绝流量。
 
 <details>
 <summary>可选的 Mac 命令行与 iOS 快捷导入</summary>
 
-Mac 在 Loon「更多 → Loon CLI」安装工具并按需授权。以下命令以公开模板为例。导入会下载、校验并保存，随后在配置管理中选用。[官方 CLI 指南](https://nsloon.app/blog/loon-cli/)
+Mac 在 Loon「更多 → Loon CLI」安装工具并按需授权。以下命令以公开主配置为例。导入会下载、校验并保存，随后在配置管理中选用。[官方 CLI 指南](https://nsloon.app/blog/loon-cli/)
 
 ```sh
 loon-cli profile import 'https://raw.githubusercontent.com/mianm12/proxy-config-hub/dist/loon.lcf' 'Main-new.lcf'
@@ -203,13 +203,13 @@ Mihomo 会省略没有节点的选项。Loon 没有自建节点时，请把「�
 
 ## 改完后更新哪里？
 
-| 改动                                 | 需要更新的内容                                           |
-| ------------------------------------ | -------------------------------------------------------- |
-| 新增节点、调整来源、改变中转顺序     | 更新 Sub-Store 组合，刷新 Mihomo 和 Loon 中对应的订阅    |
-| 改名、来源或协议别名                 | 替换 `rename.js`，预览组合，再刷新两端订阅               |
-| 共同的地区、倍率门槛、业务菜单或分流 | 重新构建，更新 `mihomo.js` 和 `loon.lcf`                 |
-| 仅改 Mihomo 网络设置                 | 更新 `mihomo.js`，刷新完整配置或重新应用本地复写         |
-| 仅改 Loon 网络、规则源或插件         | 在 Loon 中更新主配置，保留自己的订阅、本地节点和设备设置 |
+| 改动                                         | 需要更新的内容                                           |
+| -------------------------------------------- | -------------------------------------------------------- |
+| 新增节点、调整来源、改变中转顺序             | 更新 Sub-Store 组合，刷新 Mihomo 和 Loon 中对应的订阅    |
+| 改名、来源或协议别名                         | 替换 `rename.js`，预览组合，再刷新两端订阅               |
+| 共用的地区、倍率门槛、菜单、图标、测速或分流 | 重新构建，更新 `mihomo.js` 和 `loon.lcf`                 |
+| 仅改 Mihomo 网络设置或专属分流               | 更新 `mihomo.js`，刷新完整配置或重新应用本地复写         |
+| 仅改 Loon 网络、规则源或插件                 | 在 Loon 中更新主配置，保留自己的订阅、本地节点和设备设置 |
 
 **刷新 Loon 节点订阅不会更新主配置。** 从 URL 导入的配置保存在设备上。需要新版菜单、分流或 DNS 设置时，保留旧配置，另取名称导入新版 `loon.lcf`，迁移自己的订阅和本地节点并核对设备设置。
 
@@ -217,12 +217,21 @@ Mihomo 会省略没有节点的选项。Loon 没有自建节点时，请把「�
 
 ## 按自己的习惯修改
 
-| 想改什么                                             | 维护位置                                 |
-| ---------------------------------------------------- | ---------------------------------------- |
-| 名称顺序、分隔符、来源、协议别名、常用地区、手选门槛 | [config/nodes.yaml](config/nodes.yaml)   |
-| 业务菜单、面板顺序、分流顺序、少量本地规则           | [config/policy.yaml](config/policy.yaml) |
-| Mihomo 测速、DNS、TUN、嗅探、Geo、原生规则           | [config/mihomo.yaml](config/mihomo.yaml) |
-| Loon 的订阅、代理链、测速、DNS、插件和规则源         | [config/loon.lcf](config/loon.lcf)       |
+按要改的内容选一个入口。保存后运行 `npm run build`，从 `preview/mihomo.yaml` 和 `dist/loon.lcf` 检查效果。
+
+| 想改什么                                               | 维护位置                                               |
+| ------------------------------------------------------ | ------------------------------------------------------ |
+| 节点命名、来源、协议别名、地区、手选门槛               | [config/nodes.yaml](config/nodes.yaml)                 |
+| 菜单、图标、自动组测速、分流顺序、域名、IP 和规则集合  | [config/policy.yaml](config/policy.yaml)               |
+| Loon 的远程规则地址和显示名称                          | [config/loon-sources.yaml](config/loon-sources.yaml)   |
+| Mihomo 的 DNS、TUN、嗅探、地理数据库和 HTTP 规则提供者 | [config/native/mihomo.yaml](config/native/mihomo.yaml) |
+| Loon 的网络、DNS、测速地址、订阅、插件和 MITM          | [config/native/loon.lcf](config/native/loon.lcf)       |
+
+**`config/native/` 下的两份底稿可以单独做原生校验，单独加载会拒绝未匹配的流量。** Mihomo 的 DNS 和规则下载引用「默认代理」，所以底稿只保留一个候选为 `REJECT` 的同名组和一条 `MATCH`。Loon 底稿只保留 `FINAL,REJECT`。生成器会完整替换这些兜底，按实际需要生成策略组、代理链和规则。额外的业务组和规则写在 `policy.yaml`，可避免手写内容被覆盖。
+
+**调整测速**。在 `policy.yaml` 的 `probes` 中修改两端自动组的间隔和容差。`auto.interval` 和 `relay.interval` 按秒计，`auto.tolerance` 按毫秒计。Mihomo 的探测地址、预期状态码和中转懒检测在 `probes.mihomo`，Loon 的中转超时在 `probes.loon`。
+
+**更换图标**。业务组在 `groups` 的 `name`、`menu` 旁填写可选的 `icon`，自建、中转、落地和地区等自动生成的组在 `generated-icons` 中按组名填写。两处都用完整的 HTTPS 图片链接，链接中的逗号写成 `%2C`。默认图标来自 [Koolson 的 Qure Color](https://github.com/Koolson/Qure)，仅供非商业使用。未指定图片的地区从 [FlagCDN](https://flagcdn.com/) 取旗帜，地区自动组沿用同一张图。Loon 的「落地节点」沿用「落地」图标。
 
 识别词表放在 [地区](data/regions.json)、[城市](data/cities.json)、[线路与协议](data/labels.json)、[厂商与套餐](data/vendors.json)。地区与旗帜由同一份代码表生成。地区名称源自 Unicode CLDR 49.0，见[许可](data/UNICODE-LICENSE.txt)。
 
@@ -265,14 +274,40 @@ routes:
   # ... 放在可能提前匹配这些域名的上游分类之前
   - { to: 下载, match: ["DOMAIN,files.a.example"] }
   - { to: 默认代理, match: [company_a] }
-  # ... 保留其余规则和最后的 final
+  # ... 保留其余规则和两端兜底
 ```
 
 Mihomo 直接内联集合，Loon 将条件展开到本地规则。只有需要单独切换出口时，才在 `groups` 增加组并改 `to`。公开规则由客户端直接更新。Loon 的本地规则和远程订阅分段保存，段内按声明顺序排列，两端的上游覆盖与跨段优先级可能有差异。
 
+### 分别指定两端的匹配方式
+
+在 `policy.yaml` 中，`to` 指定整条分流的出口，`match` 按顺序列出可以独立命中的条件。通常直接写来源名或条件即可。两个客户端有差异时，在同一项里分开写 `mihomo` 和 `loon`。每端都接受一条条件或一个列表，省略的一端会跳过该项。
+
+```yaml
+routes:
+  - to: 社交
+    match:
+      - discord
+      - mihomo: ["GEOSITE,telegram", "GEOIP,telegram,no-resolve"]
+        loon: telegram
+      - loon: IP-CIDR,192.0.2.0/24,no-resolve
+
+  # ... 其他分流
+  - { to: DIRECT, match: ["GEOIP,CN,no-resolve"] }
+  - { to: 漏网之鱼, match: [{ mihomo: MATCH, loon: FINAL }] }
+  - { to: REJECT, match: [{ mihomo: "NETWORK,UDP" }] }
+```
+
+- `discord` 在 Mihomo 中生成同名 `GEOSITE`，在 Loon 中按标识查找来源表。新增同类来源时，在 `loon-sources.yaml` 为它填写 `url` 和 `tag`。只更换链接时，保留标识即可。
+- Telegram 在 Mihomo 中按域名或 IP 匹配，Loon 使用包含两者的远程订阅。单独改出口时，把这一整项移到新目标下，并放在可能提前命中的大类之前。
+- `GEOIP,CN` 两端可共用。服务名称依赖具体的数据库，例如 `GEOIP,telegram` 写在 `mihomo` 分支。`no-resolve` 让条件只检查已有 IP。使用 YAML 行内列表时，含逗号的单条条件要加引号。
+- Mihomo 外部提供者在底稿的 `rule-providers` 声明，用 `mihomo: RULE-SET,download` 引用。自定义集合直接写集合名。只在 Loon 引用的集合（如 `steam-web`）仅展开成 Loon 本地规则。
+
+保留两端的 `MATCH` 和 `FINAL` 兜底。Mihomo 可在 `MATCH` 后保留 UDP 拒绝回退，Loon 通过原生 `udp-fallback-mode` 控制。
+
 ## 检查与发布
 
-`npm run check` 依次检查格式、ESLint 和类型，再构建并运行测试。依赖就绪后可离线执行。安装了 Loon CLI 的 Mac 还可以运行 `loon-cli profile validate ./dist/loon.lcf`。文件校验通过后，在设备上确认订阅已加载、业务可独立选线，按需测试两跳和实际连接。
+`npm run check` 依次检查格式、ESLint 和类型，再构建并运行测试。依赖就绪后可离线执行。安装了 Loon CLI 的 Mac 可分别运行 `loon-cli profile validate config/native/loon.lcf` 和 `loon-cli profile validate dist/loon.lcf`。Mihomo 可在准备好 Geo 数据和规则缓存的独立目录下，分别用 `mihomo -t -d <数据目录> -f <配置文件>` 检查原生底稿和模拟预览。文件校验通过后，在设备上确认订阅已加载、业务可独立选线，按需测试两跳和实际连接。
 
 推送 `main` 后，[GitHub Actions](.github/workflows/publish.yml) 执行 `npm ci` 和 `npm run check`，再把通过检查的三个成品发布到 `dist` 分支根目录。过期或内容相同的构建会跳过。需要固定版本时，将 Raw 链接里的 `dist` 或 jsDelivr 的 `@dist` 中的分支名换成**产物分支的提交号**。
 

@@ -1,4 +1,18 @@
 import type { Policy } from "./policy.ts";
+import { regionCode } from "./regions.ts";
+
+// 构建时确定两端共用的图标。只给实际配置的地区生成旗帜和自动组图标。
+export function groupIcons(policy: Policy, regions: string[]) {
+  const icons = { ...policy["generated-icons"] };
+  for (const { name, icon } of policy.groups) {
+    if (icon) icons[name] = icon;
+  }
+  for (const region of regions) {
+    icons[region] ??= `https://flagcdn.com/w160/${regionCode(region).toLowerCase()}.png`;
+    icons[region + "自动"] = icons[region];
+  }
+  return icons;
+}
 
 export interface Menu {
   name: string;

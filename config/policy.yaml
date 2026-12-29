@@ -1,3 +1,4 @@
+# 日常修改用 menus、groups 和 routes。多条共用条件收进 rule-sets。
 # 菜单首项是初始选择。「地区」展开成各地区组，也可以点名某个地区放到最前面。
 menus:
   默认: [自建, 自动选择, 落地, 地区]
@@ -7,21 +8,248 @@ menus:
   兜底: [默认代理, 落地, 自建, 地区, DIRECT, REJECT]
 
 # 面板按这里的顺序显示业务。复用同一菜单的组各自保存选择。
+# icon 填完整的 HTTPS 图片链接。省略这一行，使用客户端默认样式。
 groups:
-  - {name: 默认代理, menu: 默认}
-  - {name: AI, menu: 落地优先}
-  - {name: 社交, menu: 落地优先}
-  - {name: 金融, menu: 落地优先}
-  - {name: 开发服务, menu: 落地优先}
-  - {name: 下载, menu: 流量优先}
-  - {name: 流媒体, menu: 流量优先}
-  - {name: Steam 访问, menu: 流量优先}
-  - {name: Google, menu: 落地优先}
-  - {name: 微软, menu: 账号}
-  - {name: Apple, menu: 账号}
-  - {name: 漏网之鱼, menu: 兜底}
+  - name: 默认代理
+    menu: 默认
+    icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Proxy.png
 
-# 自定义集合只写条件，在下方 match 中引用集合名。单条例外可直接写在 match 里。
+  - name: AI
+    menu: 落地优先
+    icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/AI.png
+
+  - name: 社交
+    menu: 落地优先
+    icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Telegram.png
+
+  - name: 金融
+    menu: 落地优先
+    icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Cryptocurrency_1.png
+
+  - name: 开发服务
+    menu: 落地优先
+    icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Codex.png
+
+  - name: 下载
+    menu: 流量优先
+    icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Download.png
+
+  - name: 流媒体
+    menu: 流量优先
+    icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Streaming.png
+
+  - name: Steam 访问
+    menu: 流量优先
+    icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Steam.png
+
+  - name: Google
+    menu: 落地优先
+    icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Google_Search.png
+
+  - name: 微软
+    menu: 账号
+    icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Microsoft.png
+
+  - name: Apple
+    menu: 账号
+    icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Apple_2.png
+
+  - name: 漏网之鱼
+    menu: 兜底
+    icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Final.png
+
+# 自动生成的组只在这里配图标。Loon 的「落地节点」沿用「落地」的图标。
+generated-icons:
+  落地: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Domestic.png
+  中转: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Round_Robin.png
+  自建: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Server.png
+  自动中转: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Loop.png
+  自动选择: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Auto.png
+  其他: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Global.png
+
+  # 地区列表见 nodes.yaml。未指定图标时按地区代码取旗帜，地区自动组沿用同一张图。
+  香港: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Hong_Kong.png
+  日本: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Japan.png
+  美国: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/United_States.png
+  新加坡: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Singapore.png
+  台湾: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Taiwan.png
+  韩国: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Korea.png
+
+  # 仅 Mihomo
+  广告拦截: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Advertising.png
+  GLOBAL: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Area.png
+
+# 生成的自动组共用间隔（秒）和容差（毫秒）。Loon 的测速地址在原生 General 段。
+probes:
+  auto: {interval: 300, tolerance: 50}
+  relay: {interval: 120}
+  mihomo: {url: https://www.gstatic.com/generate_204, expected-status: 204, relay-lazy: false}
+  loon: {relay-timeout-ms: 5000}
+
+# 从上往下分流。to 指定出口，match 里的条件各自独立，命中任意一条即可。
+# 普通来源名在 Mihomo 默认查同名 GEOSITE，在 Loon 查 loon-sources.yaml。
+# 客户端条件可以写一条或多条。只写一端时另一端跳过。Loon 本地和远程各自保序。
+routes:
+  # 私有域名和地址。Loon 另补单段设备名，例如 nas。
+  - to: DIRECT
+    match:
+      - mihomo: ["GEOSITE,private", "GEOIP,private,no-resolve"]
+        loon:
+          - private
+          - AND,((DOMAIN-WILDCARD,[a-z]*),(NOT,((DOMAIN-WILDCARD,*[!a-z0-9-]*))),(NOT,((DOMAIN-WILDCARD,*-))))
+
+  # 广告拦截组只在 Mihomo 中提供。Loon 保留自身插件。
+  - to: 广告拦截
+    match:
+      - mihomo: GEOSITE,category-ads-all
+
+  # 语音先查 UDP。选中的出口不支持 UDP 时，下一条拒绝同一流量。
+  # Loon 使用语音 IP 订阅。两个 YAML 锚点让出口和 UDP 条件只需各改一处。
+  - to: &voice_target AI
+    match:
+      - mihomo: &voice_udp AND,((NETWORK,UDP),(DST-PORT,3478),(RULE-SET,chatgpt_voice,no-resolve))
+        loon: chatgpt_voice
+  - to: REJECT
+    match:
+      - mihomo: *voice_udp
+  - to: *voice_target
+    match:
+      - mihomo: AND,((NETWORK,TCP),(DST-PORT,443),(RULE-SET,chatgpt_voice,no-resolve))
+
+  # 模型存储先于 AI 主站。
+  - to: 下载
+    match:
+      - DOMAIN-SUFFIX,hf.co
+      - DOMAIN,cdn-lfs.huggingface.co
+      - DOMAIN,registry.ollama.ai
+      - DOMAIN,registry.ollama.com
+      - DOMAIN,download.pytorch.org
+
+  - to: AI
+    match:
+      - DOMAIN,copilot.github.com
+      - category-ai-!cn
+      - loon: DOMAIN-WILDCARD,chatgpt-async-webps-prod-*-*.webpubsub.azure.com
+
+  - to: 社交
+    match:
+      - category-social-media-!cn
+      - meta
+      - discord
+      - reddit
+      - tiktok
+      - line
+      - signal
+      - snap
+      - pinterest
+      # 同一服务放在同一项内。更换 Telegram 出口时整项移动。
+      - mihomo: ["GEOSITE,telegram", "GEOIP,telegram,no-resolve"]
+        loon: telegram
+      # 域名已由社交分类覆盖，这两项在 Mihomo 只补 IP。
+      - mihomo: GEOIP,facebook,no-resolve
+        loon: facebook
+      - mihomo: GEOIP,twitter,no-resolve
+        loon: twitter
+      - loon: IP-CIDR,104.244.41.0/24,no-resolve
+      - loon: IP-CIDR,157.240.159.0/24,no-resolve
+
+  - to: 流媒体
+    match:
+      - youtube
+      - mihomo: ["GEOSITE,netflix", "GEOIP,netflix,no-resolve"]
+        loon: netflix
+      - disney
+      - hbo
+      - primevideo
+      - twitch
+      - spotify
+      - vimeo
+
+  # 网盘和软件包仓库先于 Google。
+  - to: 下载
+    match:
+      - category-netdisk-!cn
+      - DOMAIN,drive.google.com
+      - DOMAIN,drive.usercontent.google.com
+      - category-container
+      - DOMAIN,proxy.golang.org
+      - DOMAIN,maven.google.com
+      - loon: DOMAIN-WILDCARD,*.dkr.ecr.*.amazonaws.com
+
+  - {to: Google, match: [google]}
+
+  # PayPal、加密货币及部分境外券商也在国内列表中。两个内地主站保持直连。
+  - {to: DIRECT, match: ["DOMAIN-SUFFIX,futu.cn", "DOMAIN-SUFFIX,longbridge.cn"]}
+  - to: 金融
+    match:
+      - paypal
+      - DOMAIN-SUFFIX,paypal.cn
+      - category-cryptocurrency
+      - DOMAIN-SUFFIX,phantom.com
+      - DOMAIN-SUFFIX,pancakeswap.finance
+      - futu
+      - longbridge
+      # 老虎只取交易入口，论坛和推广域名仍按原规则处理。
+      - DOMAIN-SUFFIX,itiger.com
+      - DOMAIN-SUFFIX,tigerbrokers.com
+      - DOMAIN-SUFFIX,tigerbrokers.com.sg
+
+  - to: DIRECT
+    match: [category-ntp, connectivity-check, apple-update, win-update,
+            category-games@cn, apple@cn, microsoft@cn, nvidia@cn, cn]
+
+  # 国内银行和商城先直连。金融按支付、银行、证券、购物分别选择上游。
+  - {to: 金融, match: [stripe, wise, squareup, visa, mastercard, payment-extra]}
+  - {to: 金融, match: [hsbc, standardchartered, n26, ifast, bank-extra]}
+  - {to: 金融, match: [ibkr, schwab, broker-extra]}
+  - {to: 金融, match: [ebay, shopify, shopee, walmart, storefront]}
+
+  # Steam 下载和访问分开。两端 CDN 清单只补各自缺少的条目。
+  - to: DIRECT
+    match:
+      - mihomo:
+          - AND,((GEOSITE,steam),(RULE-SET,game_download))
+          - DOMAIN-SUFFIX,steam.cdn.on.net
+          - DOMAIN-SUFFIX,steam.cdn.orcon.net.nz
+          - DOMAIN-SUFFIX,steam.cdn.slingshot.co.nz
+          - DOMAIN-SUFFIX,steam.cdn.webra.ru
+        loon: [game_download, steam-cdn-extra]
+
+  # 联网检测单独直连，商店和社区只接管网页端口。
+  - to: DIRECT
+    match:
+      - loon: DOMAIN,test.steampowered.com
+  - to: Steam 访问
+    match:
+      - mihomo: AND,((GEOSITE,steam),(DST-PORT,80/443))
+        loon: steam-web
+
+  - to: 下载
+    match:
+      - category-game-platforms-download
+      - DOMAIN,api.nuget.org
+      - DOMAIN,globalcdn.nuget.org
+      - mihomo: RULE-SET,download
+        loon: download
+
+  # Copilot 等 AI 服务和可识别的大文件先匹配。GitHub 先于微软。
+  - to: 开发服务
+    match: [github, gitlab, atlassian, jetbrains, stackexchange, docker, cloud-console]
+  - {to: 微软, match: [microsoft]}
+  - {to: Apple, match: [apple]}
+  - {to: 默认代理, match: [geolocation-!cn]}
+
+  # 国家代码可以共用。两端的兜底写各自的原生条件。
+  - {to: DIRECT, match: ["GEOIP,CN,no-resolve"]}
+  - to: 漏网之鱼
+    match:
+      - {mihomo: MATCH, loon: FINAL}
+  # Mihomo 的出口不支持 UDP 时仍有可能跳过 MATCH。Loon 使用 udp-fallback-mode。
+  - to: REJECT
+    match:
+      - mihomo: NETWORK,UDP
+
+# 自定义集合只写条件，在上方 match 中引用集合名。单条例外可直接写在 match 里。
 rule-sets:
   # 单个平台的上游列表未覆盖的支付接口和验证服务。
   payment-extra:
@@ -90,102 +318,31 @@ rule-sets:
     - DOMAIN,cloud.digitalocean.com
     - DOMAIN,api.digitalocean.com
 
-# 从上往下分流。match 接受上游标识、集合名和不带出口的条件。
-# native 在此处插入客户端原生规则。Loon 本地和远程规则各自保持顺序。
-routes:
-  - {to: DIRECT, match: [private]}
-  # - {to: 社交, match: ["DOMAIN,api.example.net"]}
+  # 以下集合只在 loon 分支引用，按顺序展开为 Loon 本地规则。
+  # Steam 远程下载表缺少的几个 CDN。
+  steam-cdn-extra:
+    - DOMAIN,content-origin.steampowered.com
+    - DOMAIN,edge.steam-dns.top.comcast.net
+    - DOMAIN,steam.apac.qtlglb.com
+    - DOMAIN,steam.eca.qtlglb.com
+    - DOMAIN,steam.naeu.qtlglb.com
+    - DOMAIN,steam.ru.qtlglb.com
+    - DOMAIN-SUFFIX,content.steampowered.com
 
-  - native: ads                       # 仅 Mihomo
-  - {native: chatgpt_voice, to: AI}   # Mihomo 限制协议和端口，Loon 只按 IP 匹配。
-
-  # 模型存储先于 AI 主站。
-  - to: 下载
-    match:
-      - DOMAIN-SUFFIX,hf.co
-      - DOMAIN,cdn-lfs.huggingface.co
-      - DOMAIN,registry.ollama.ai
-      - DOMAIN,registry.ollama.com
-      - DOMAIN,download.pytorch.org
-
-  - to: AI
-    match:
-      - DOMAIN,copilot.github.com
-      - category-ai-!cn
-      - {loon: "DOMAIN-WILDCARD,chatgpt-async-webps-prod-*-*.webpubsub.azure.com"}
-
-  - to: 社交
-    match:
-      - category-social-media-!cn
-      - meta
-      - discord
-      - reddit
-      - tiktok
-      - line
-      - signal
-      - snap
-      - pinterest
-      - telegram
-      - facebook
-      - twitter
-      - {loon: "IP-CIDR,104.244.41.0/24,no-resolve"}
-      - {loon: "IP-CIDR,157.240.159.0/24,no-resolve"}
-
-  - to: 流媒体
-    match: [youtube, netflix, disney, hbo, primevideo, twitch, spotify, vimeo]
-
-  # 网盘和软件包仓库先于 Google。
-  - to: 下载
-    match:
-      - category-netdisk-!cn
-      - DOMAIN,drive.google.com
-      - DOMAIN,drive.usercontent.google.com
-      - category-container
-      - DOMAIN,proxy.golang.org
-      - DOMAIN,maven.google.com
-      - {loon: "DOMAIN-WILDCARD,*.dkr.ecr.*.amazonaws.com"}
-
-  - {to: Google, match: [google]}
-
-  # PayPal、加密货币及部分境外券商也在国内列表中。两个内地主站保持直连。
-  - {to: DIRECT, match: ["DOMAIN-SUFFIX,futu.cn", "DOMAIN-SUFFIX,longbridge.cn"]}
-  - to: 金融
-    match:
-      - paypal
-      - DOMAIN-SUFFIX,paypal.cn
-      - category-cryptocurrency
-      - DOMAIN-SUFFIX,phantom.com
-      - DOMAIN-SUFFIX,pancakeswap.finance
-      - futu
-      - longbridge
-      # 老虎只取交易入口，论坛和推广域名仍按原规则处理。
-      - DOMAIN-SUFFIX,itiger.com
-      - DOMAIN-SUFFIX,tigerbrokers.com
-      - DOMAIN-SUFFIX,tigerbrokers.com.sg
-
-  - to: DIRECT
-    match: [category-ntp, connectivity-check, apple-update, win-update,
-            category-games@cn, apple@cn, microsoft@cn, nvidia@cn, cn]
-
-  # 国内银行和商城先直连。金融按支付、银行、证券、购物分别选择上游。
-  - {to: 金融, match: [stripe, wise, squareup, visa, mastercard, payment-extra]}
-  - {to: 金融, match: [hsbc, standardchartered, n26, ifast, bank-extra]}
-  - {to: 金融, match: [ibkr, schwab, broker-extra]}
-  - {to: 金融, match: [ebay, shopify, shopee, walmart, storefront]}
-
-  # 这里的 to 只指定 Steam 下载出口，网页端口由原生规则交给「Steam 访问」。
-  - {native: steam, to: DIRECT}
-  - to: 下载
-    match:
-      - category-game-platforms-download
-      - DOMAIN,api.nuget.org
-      - DOMAIN,globalcdn.nuget.org
-      - download
-
-  # Copilot 等 AI 服务和可识别的大文件先匹配。GitHub 先于微软。
-  - to: 开发服务
-    match: [github, gitlab, atlassian, jetbrains, stackexchange, docker, cloud-console]
-  - {to: 微软, match: [microsoft]}
-  - {to: Apple, match: [apple]}
-  - {to: 默认代理, match: [geolocation-!cn]}
-  - native: final    # 国内 IP、漏网之鱼及 Mihomo 的 UDP 兜底
+  # 商店、社区与创意工坊的网页端口。
+  steam-web:
+    - AND,((DOMAIN-SUFFIX,steampowered.com),(OR,((DEST-PORT,80),(DEST-PORT,443))))
+    - AND,((DOMAIN-SUFFIX,steamcommunity.com),(OR,((DEST-PORT,80),(DEST-PORT,443))))
+    - AND,((DOMAIN-SUFFIX,steamstatic.com),(OR,((DEST-PORT,80),(DEST-PORT,443))))
+    - AND,((DOMAIN-SUFFIX,steamusercontent.com),(OR,((DEST-PORT,80),(DEST-PORT,443))))
+    - AND,((DOMAIN-SUFFIX,s.team),(OR,((DEST-PORT,80),(DEST-PORT,443))))
+    - AND,((DOMAIN-SUFFIX,steam-chat.com),(OR,((DEST-PORT,80),(DEST-PORT,443))))
+    - AND,((DOMAIN-SUFFIX,steam-api.com),(OR,((DEST-PORT,80),(DEST-PORT,443))))
+    - AND,((DOMAIN-SUFFIX,steam.tv),(OR,((DEST-PORT,80),(DEST-PORT,443))))
+    - AND,((DOMAIN-SUFFIX,steamdeck.com),(OR,((DEST-PORT,80),(DEST-PORT,443))))
+    - AND,((DOMAIN,steambroadcast.akamaized.net),(OR,((DEST-PORT,80),(DEST-PORT,443))))
+    - AND,((DOMAIN,steammobile.akamaized.net),(OR,((DEST-PORT,80),(DEST-PORT,443))))
+    - AND,((DOMAIN-WILDCARD,steam*-a.akamaihd.net),(OR,((DEST-PORT,80),(DEST-PORT,443))))
+    - AND,((DOMAIN,steamcommunity-a.akamaihd.net.edgesuite.net),(OR,((DEST-PORT,80),(DEST-PORT,443))))
+    - AND,((DOMAIN,steamugcquincy.blob.core.windows.net),(OR,((DEST-PORT,80),(DEST-PORT,443))))
+    - AND,((DOMAIN,steamcloudsweden.blob.core.windows.net),(OR,((DEST-PORT,80),(DEST-PORT,443))))

@@ -1,36 +1,37 @@
-import { nativeRules, type Policy, withTarget } from "../policy.ts";
+import type { Policy } from "../policy.ts";
+import { localConditions, withTarget } from "../rules.ts";
 
-export function mihomoRules(policy: Policy, native: Record<string, string[]>) {
-  const rules: string[] = [];
-  const providers: Record<string, unknown> = {};
-  for (const [id, payload] of Object.entries(policy["rule-sets"])) {
-    providers[id] = { type: "inline", behavior: "classical", payload };
+export function mihomoRules(policy: Policy, external: Record<string, unknown> = {}) {
+  const sets = policy["rule-sets"];
+  for (const id of Object.keys(external)) {
+    if (Object.hasOwn(sets, id)) throw new Error("自定义和远程规则集重名 " + id);
   }
+  const providers = { ...external };
+  const rules: string[] = [];
 
-  for (const route of policy.routes) {
-    if ("native" in route) {
-      rules.push(
-        ...nativeRules(policy, native, route.native, "to" in route ? route.to : undefined),
-      );
-      continue;
-    }
-    const { match, to } = route;
-    for (const item of match) {
-      if (typeof item !== "string") continue;
-      if (item.includes(",")) {
-        rules.push(withTarget(item, to));
-      } else if (Object.hasOwn(providers, item)) {
-        const ips = policy["rule-sets"][item]?.filter((rule) => rule.startsWith("IP-CIDR"));
-        const skipDNS = ips?.length && ips.every((rule) => rule.endsWith(",no-resolve"));
-        rules.push(`RULE-SET,${item},${to}${skipDNS ? ",no-resolve" : ""}`);
-      } else if (item === "download") {
-        rules.push(`RULE-SET,download,${to}`);
-      } else {
-        if (item !== "facebook" && item !== "twitter") rules.push(`GEOSITE,${item},${to}`);
-        if (["private", "telegram", "facebook", "twitter", "netflix"].includes(item)) {
-          rules.push(`GEOIP,${item},${to},no-resolve`);
-        }
+  for (const rule of policy.routes.mihomo) {
+    if ("source" in rule) {
+      const id = rule.source;
+      if (Object.hasOwn(external, id))
+        throw new Error(`「${id}」也是规则提供者，请明确写 RULE-SET,${id} 或 GEOSITE,${id}`);
+      rules.push(`GEOSITE,${id},${rule.to}`);
+    } else if ("set" in rule) {
+      // 域名和 IP 混合时由 IP 条件决定是否允许解析。
+      const { set, payload, to } = rule;
+      providers[set] = { type: "inline", behavior: "classical", payload };
+      const ips = payload.filter((value) => /^(?:IP-CIDR6?|GEOIP),/.test(value));
+      const noResolve = ips.length > 0 && ips.every((value) => value.endsWith(",no-resolve"));
+      rules.push(`RULE-SET,${set},${to}${noResolve ? ",no-resolve" : ""}`);
+    } else {
+      // 组合条件也可以引用提供者。只生成 Mihomo 实际使用的集合。
+      for (const match of rule.condition.matchAll(/(?:^|\()RULE-SET,([^,)]+)/g)) {
+        const key = match[1] ?? "";
+        if (Object.hasOwn(providers, key)) continue;
+        const payload = localConditions("mihomo", sets, key);
+        if (!payload) throw new Error("缺少规则提供者 " + key);
+        providers[key] = { type: "inline", behavior: "classical", payload };
       }
+      rules.push(withTarget(rule.condition, rule.to));
     }
   }
   return { rules, providers };

@@ -8,6 +8,7 @@ type Group = {
   proxies?: string[];
   use?: string[];
   hidden?: boolean;
+  icon?: string;
 } & Fields;
 interface Provider {
   type: "inline";
@@ -17,6 +18,7 @@ interface Provider {
 
 export interface GroupPlan {
   menus: Menu[];
+  icons: Record<string, string>;
   regions: { name: string; code: string }[];
   probes: { health: Fields; auto: Fields; relay: Fields };
   ads: boolean;
@@ -132,5 +134,9 @@ export function groupNodes(nodes: ProxyNode[], plan: GroupPlan, manualFrom: numb
     hidden: true,
     proxies: groups.filter((g) => !g.hidden).map((g) => g.name),
   });
+  for (const group of groups) {
+    const icon = plan.icons[group.name];
+    if (typeof icon === "string") group.icon = icon;
+  }
   return { groups, providers, top };
 }

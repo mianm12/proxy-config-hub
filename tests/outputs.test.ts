@@ -6,6 +6,7 @@ import { z } from "zod";
 import { parsePolicy } from "../src/policy.ts";
 import { parseNodes } from "../src/settings.ts";
 import { regionCode } from "../src/regions.ts";
+import { groupIcons } from "../src/menus.ts";
 import { groupNodes, type GroupPlan } from "../src/mihomo/groups.ts";
 
 const read = (file: string) => readFileSync(file, "utf8");
@@ -20,6 +21,7 @@ const profile = z.looseObject({
   "proxy-groups": z.array(
     z.object({
       name: z.string(),
+      icon: z.url({ protocol: /^https$/ }).optional(),
       proxies: z.array(z.string()).optional(),
       use: z.array(z.string()).optional(),
       hidden: z.boolean().optional(),
@@ -48,6 +50,15 @@ const filters = new Map(
     (m) => [m[1], new RegExp(m[2] ?? "(?!)", "iu")] as const,
   ),
 );
+
+function loonRows(section: string) {
+  return (
+    (loon.split("[" + section + "]")[1] ?? "")
+      .split(/^\[/m)[0]
+      ?.split("\n")
+      .filter((line) => line && !line.startsWith("#")) ?? []
+  );
+}
 
 describe("实际发布文件", () => {
   test("厂商与档位来自原名，脱离订阅后靠身份区分中转和末端", () => {
@@ -118,9 +129,11 @@ describe("实际发布文件", () => {
     const active = policy.groups.map((g) => g.name);
     expect(names.filter((n) => active.includes(n))).toEqual(active);
     const all = [...nodes.regions, "其他"];
-    for (const { name, menu } of policy.groups) {
+    for (const { name, menu, icon } of policy.groups) {
       const expected = [...new Set(policy.menus[menu]?.flatMap((p) => (p === "地区" ? all : [p])))];
-      expect(loon.split("\n")).toContain(name + " = select," + expected.join(","));
+      expect(loon.split("\n")).toContain(
+        name + " = select," + expected.join(",") + (icon ? ",img-url=" + icon : ""),
+      );
       const selected = expected.filter((p) => known.has(p));
       if (name === "默认代理" && !known.has("自动选择") && !known.has("自建"))
         selected.unshift("REJECT");
@@ -128,6 +141,17 @@ describe("实际发布文件", () => {
         selected.length ? [...new Set(selected)] : ["REJECT"],
       );
     }
+  });
+
+  test("两端同组同图，地区自动沿用旗帜，代理链保持原样", () => {
+    const icons = groupIcons(policy, nodes.regions);
+    for (const group of groups) expect(group.icon, group.name).toBe(icons[group.name]);
+    for (const row of loonRows("Proxy Group")) {
+      const [name = ""] = row.split(" = ");
+      const icon = icons[name === "落地节点" ? "落地" : name];
+      expect(row.split(",img-url=").slice(1), name).toEqual(icon ? [icon] : []);
+    }
+    expect(loon).toMatch(/^落地 = 中转,落地节点, udp=true$/m);
   });
 
   test("同一批导出名称在 Loon 和 Mihomo 中归属相同", () => {
@@ -178,12 +202,7 @@ describe("实际发布文件", () => {
   });
 
   test("Loon 策略、订阅过滤器与代理链互相引用有效", () => {
-    const split = (section: string) =>
-      (loon.split("[" + section + "]")[1] ?? "")
-        .split(/^\[/m)[0]
-        ?.split("\n")
-        .filter((line) => line && !line.startsWith("#")) ?? [];
-    const lines = [...split("Proxy Group"), ...split("Proxy Chain")];
+    const lines = [...loonRows("Proxy Group"), ...loonRows("Proxy Chain")];
     const labels = lines.map((line) => line.split(" = ")[0]);
     expect(new Set(labels).size).toBe(lines.length);
     const known = new Set(["DIRECT", "REJECT", ...labels, ...filters.keys()]);
@@ -198,9 +217,9 @@ describe("实际发布文件", () => {
           expect(known.has(item), line).toBe(true);
       }
     }
-    for (const rule of split("Remote Rule"))
+    for (const rule of loonRows("Remote Rule"))
       expect(known.has(/, policy=([^,]+)/.exec(rule)?.[1]), rule).toBe(true);
-    for (const rule of split("Rule"))
+    for (const rule of loonRows("Rule"))
       expect(
         known.has(
           rule
@@ -212,14 +231,13 @@ describe("实际发布文件", () => {
       ).toBe(true);
   });
 
-  test("发布文件只携带模板和公共地址，样例节点只出现在预览", () => {
+  test("发布文件只携带公共设置，样例节点只出现在预览", () => {
     for (const file of [rename, main, loon])
       expect(file).not.toMatch(/demo-hk|192\.0\.2\.11|\/Users\/|BEGIN .*PRIVATE KEY/);
     expect(loon).not.toMatch(/\{\{|\}\}/);
     expect(loon).toMatch(
       /^Main = https:\/\/example\.com\/[^,\n]+,parser-enabled=false,enabled=false$/m,
     );
-    expect(loon).toContain("落地 = 中转,落地节点, udp=true");
     expect(loon).toMatch(/^FINAL,/m);
     expect(config.rules.some((r) => r.startsWith("MATCH,"))).toBe(true);
   });
@@ -244,6 +262,7 @@ describe("实际发布文件", () => {
 
 describe("模拟订阅增删", () => {
   const plan: GroupPlan = {
+    icons: {},
     regions: [
       { name: "香港", code: "hk" },
       { name: "日本", code: "jp" },

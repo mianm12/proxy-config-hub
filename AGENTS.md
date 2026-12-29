@@ -4,8 +4,8 @@
 
 ## 从使用场景定位改动
 
-- `config/nodes.yaml` 和 `config/policy.yaml` 管理两端共用的节点偏好、菜单和分流。地区、城市与识别词见 `data/`。
-- `config/mihomo.yaml` 与 `config/loon.lcf` 保留各客户端的原生能力。`src/` 负责解析、校验和生成。脚本由宿主执行，运行时使用标准 JavaScript。
+- `config/nodes.yaml` 管理节点偏好。`config/policy.yaml` 管理菜单、测速、共享及分端规则，`config/loon-sources.yaml` 提供 Loon 远程规则的 URL 和标签。地区、城市与识别词见 `data/`。
+- `config/native/mihomo.yaml` 和 `config/native/loon.lcf` 是可以单独校验的原生底稿。生成时用完整分组和分流替换底稿的拒绝兜底。`src/` 负责解析、校验和生成。脚本由宿主执行，运行时使用标准 JavaScript。
 - `build.ts` 把三个成品写入 `dist/`，用实际脚本和虚构节点生成 `preview/`。调整产物请改对应的输入或生成器。
 
 ## 验收

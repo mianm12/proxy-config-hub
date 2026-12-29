@@ -9,6 +9,9 @@ proxies:
   - { name: 美国 圣何塞, _subName: B, type: ss, server: 192.0.2.42, port: 443, cipher: aes-128-gcm, password: demo-us2, udp: true }
   - { name: 新加坡 01, _subName: B, type: ss, server: 192.0.2.31, port: 443, cipher: aes-128-gcm, password: demo-sg1, udp: true }
   - { name: 新加坡 02, _subName: B, type: ss, server: 192.0.2.32, port: 443, cipher: aes-128-gcm, password: demo-sg2, udp: true }
+  - { name: 台湾 台北, _subName: B, type: ss, server: 192.0.2.51, port: 443, cipher: aes-128-gcm, password: demo-tw, udp: true }
+  - { name: 韩国 首尔, _subName: B, type: ss, server: 192.0.2.61, port: 443, cipher: aes-128-gcm, password: demo-kr, udp: true }
+  - { name: 德国 法兰克福, _subName: B, type: ss, server: 192.0.2.71, port: 443, cipher: aes-128-gcm, password: demo-de, udp: true }
   - { name: 自建 DMIT-HK-Pro-WEE, _subName: Lab, type: ss, server: 198.51.100.11, port: 443, cipher: aes-128-gcm, password: demo-relay1, udp: true }
   - { name: 自建 BWH-东京-Pro, _subName: Lab, type: ss, server: 198.51.100.12, port: 443, cipher: aes-128-gcm, password: demo-relay2, udp: true }
   - { name: 落地 DMIT-US-EB, _subName: Lab, type: ss, server: 203.0.113.11, port: 443, cipher: aes-128-gcm, password: demo-us, udp: true }

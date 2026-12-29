@@ -1,135 +1,102 @@
-import { expandMenus, menuPlan } from "../menus.ts";
-import { multiplierPattern, specialPatterns, type NodeConfig } from "../nodes.ts";
-import { regionCode, regionPattern } from "../regions.ts";
+import { expandMenus, groupIcons, menuPlan } from "../menus.ts";
 import type { Policy } from "../policy.ts";
-import { loonRules } from "./rules.ts";
+import type { NodeConfig } from "../settings.ts";
+import { loonFilters } from "./filters.ts";
+import { loonRules, type LoonSources } from "./rules.ts";
 
-// 例：门槛 4 包括 4–9 和所有两位及以上整数。可选小数由共享倍率表达式识别。
-function atLeast(value: number) {
-  const digits = String(value);
-  // 原始订阅未经 JS 归一化，Loon 也要能读全角倍率。
-  const wide = (digit: number) => String.fromCharCode(0xff10 + digit);
-  const patterns: string[] = [];
-  let prefix = "";
-  for (const [i, digit] of Array.from(digits).entries()) {
-    const next = Number(digit) + 1;
-    if (next <= 9)
-      patterns.push(
-        prefix +
-          "[" +
-          String(next) +
-          "-9" +
-          wide(next) +
-          "-９]" +
-          "[0-9０-９]".repeat(digits.length - i - 1),
-      );
-    prefix += "[" + digit + wide(Number(digit)) + "]";
+// 只替换原生底稿中单独使用时的拒绝兜底，其他段按原样保留。
+function splitBase(base: string) {
+  const lines = base.split(/\r?\n/);
+  const generated = new Set(["proxy group", "proxy chain", "remote filter", "remote rule"]);
+  let start = -1;
+  let end = lines.length;
+  for (const [i, line] of lines.entries()) {
+    const header = /^\[([^\]]+)\](?:\s*#.*)?$/.exec(line.trim())?.[1];
+    if (!header) continue;
+    const section = header.trim().replace(/\s+/g, " ").toLowerCase();
+    if (generated.has(section))
+      throw new Error(`loon.lcf 的 [${header}] 由构建生成，请从底稿中移除该段`);
+    if (section === "rule") {
+      if (start !== -1) throw new Error("loon.lcf 中的 [Rule] 段重复");
+      start = i;
+    } else if (start !== -1 && end === lines.length) end = i;
   }
-  patterns.push(prefix, "[1-9１-９][0-9０-９]{" + String(digits.length) + ",}");
-  return patterns.join("|");
-}
-
-function filters(nodes: NodeConfig) {
-  const { self, exit, notice, manual } = specialPatterns;
-  const ordinary = [self, exit, notice].join("|");
-  const price = multiplierPattern(atLeast(nodes.manualFrom));
-  const filter = (key: string, exclude: string, include = "") =>
-    key +
-    ' = NameRegex, FilterKey = "(?i)^(?!.*(?:' +
-    exclude +
-    ")).*" +
-    include +
-    (include ? ".*" : "") +
-    '"';
-  const entries = nodes.regions.map((region) => ({
-    key: regionCode(region).toLowerCase(),
-    pattern: regionPattern(region),
-  }));
-  return [
-    filter("relays", notice + "|" + exit, self),
-    filter("exits", notice, exit),
-    "",
-    "# 常用地区的全部普通节点。其他地区和无法识别的节点归到 other。",
-    ...entries.map(({ key, pattern }) => filter(key, ordinary, pattern)),
-    filter("other", [ordinary, ...entries.map((x) => x.pattern)].join("|")),
-    "",
-    "# 自动选择排除手选标记和 " + String(nodes.manualFrom) + " 倍及以上的普通节点。",
-    ...entries.map(({ key, pattern }) =>
-      filter(key + "_auto", [ordinary, manual, price].join("|"), pattern),
-    ),
-  ].join("\n");
-}
-
-function rulesOf(text: string) {
-  return text
-    .split("\n")
+  if (start === -1) throw new Error("loon.lcf 缺少 [Rule] 段");
+  const rules = lines
+    .slice(start + 1, end)
     .map((line) => line.trim())
     .filter((line) => line && !line.startsWith("#"));
+  if (rules.length !== 1 || !/^FINAL\s*,\s*REJECT$/i.test(rules[0] ?? ""))
+    throw new Error("loon.lcf 的 [Rule] 仅保留 FINAL,REJECT，请在 policy.yaml 中配置分流");
+  return { before: lines.slice(0, start), after: lines.slice(end) };
 }
 
-function section(text: string, name: string) {
-  const part = text.split("[" + name + "]");
-  if (part.length !== 2 || !part[1]) throw new Error("loon.lcf 需要唯一的 [" + name + "] 段");
-  return part[1].split(/^\[/m)[0] ?? "";
-}
+function proxySections(nodes: NodeConfig, policy: Policy) {
+  const { regions, lines } = loonFilters(nodes);
+  const menus = expandMenus(
+    menuPlan(policy),
+    [...nodes.regions, "其他"],
+    ["自动选择", "自建", "落地"],
+  );
+  const icons = groupIcons(policy, nodes.regions);
+  const { auto, relay, loon } = policy.probes;
+  const relayOptions =
+    "interval = " + String(relay.interval) + ",max-timeout = " + String(loon["relay-timeout-ms"]);
+  const autoOptions =
+    "interval = " + String(auto.interval) + ",tolerance = " + String(auto.tolerance);
 
-export function loonProfile(template: string, nodes: NodeConfig, policy: Policy) {
-  const remote = section(template, "Remote Rule");
-  const local = section(template, "Rule");
-  const native: Record<string, string[]> = {};
-  for (const block of local.split(/^# @/m).slice(1)) {
-    const [key, ...body] = block.split("\n");
-    if (!key || Object.hasOwn(native, key.trim()))
-      throw new Error("loon.lcf 的本地规则标记无效或重复");
-    native[key.trim()] = rulesOf(body.join("\n"));
+  function group(name: string, definition: string) {
+    const icon = icons[name === "落地节点" ? "落地" : name];
+    return name + " = " + definition + (typeof icon === "string" ? ",img-url=" + icon : "");
   }
-  const rules = loonRules(policy, native, rulesOf(remote));
-  const regions = [...nodes.regions, "其他"];
-  const menus = expandMenus(menuPlan(policy), regions, ["自动选择", "自建", "落地"]);
-  const code = (region: string) => regionCode(region).toLowerCase();
-  const options: Record<string, string[]> = {
-    menus: menus.map((m) => m.name + " = select," + m.proxies.join(",")),
-    regions: [
-      ...nodes.regions.map((r) => r + " = select," + r + "自动," + code(r)),
-      "其他 = select,other",
-    ],
-    auto: [
-      "自动选择 = url-test," + nodes.regions.map((r) => code(r) + "_auto").join(","),
-      ...nodes.regions.map((r) => r + "自动 = url-test," + code(r) + "_auto"),
-    ],
-    filters: [filters(nodes)],
-  };
 
-  // 分流顺序不变。相邻出口变化时留一空行，便于直接检查 LCF。
-  const expand = (rows: string[]) => {
-    let previous = "";
-    return (
-      "\n" +
-      rows
-        .map((line) => {
-          const policy =
-            /,\s*policy=([^,]+)/.exec(line)?.[1] ??
-            line
-              .replace(/,no-resolve$/, "")
-              .split(",")
-              .at(-1) ??
-            "";
-          const gap = previous && previous !== policy ? "\n" : "";
-          previous = policy;
-          return gap + line;
-        })
-        .join("\n") +
-      "\n\n"
-    );
-  };
-  const text = template
-    .replace(local, () => expand(rules.local))
-    .replace(remote, () => expand(rules.remote))
-    .replace(
-      /^\{\{(menus|regions|auto|filters)\}\}(,.*)?$/gm,
-      (_, id: string, suffix?: string) =>
-        options[id]?.map((line) => line + (suffix ?? "")).join("\n") ?? "",
-    );
-  if (/\{\{|\}\}/.test(text)) throw new Error("loon.lcf 存在未填入的模板字段");
-  return text;
+  return [
+    "[Proxy Group]",
+    "# 没有自建时，给「默认代理」选「自动选择」或可用地区。没有两跳时，把选了「落地」的业务切到「默认代理」。",
+    ...menus.map(({ name, proxies }) => group(name, "select," + proxies.join(","))),
+    "",
+    "# 业务选「落地」才走两跳。「落地节点」只选末端，不按地区再分组。",
+    group("落地节点", "select,exits"),
+    group("中转", "select,自动中转,relays"),
+    group("自建", "select,relays"),
+    "",
+    "# 地区首项自动，其后可逐个手选。其他地区只供手选。",
+    ...regions.map(({ name, key }) => group(name, "select," + name + "自动," + key)),
+    group("其他", "select,other"),
+    "",
+    "# 自动中转按候选顺序选择首个可用节点。手动指定中转时不回退。",
+    group("自动中转", "fallback,relays," + relayOptions),
+    group("自动选择", "url-test," + regions.map((r) => r.auto).join(",") + "," + autoOptions),
+    ...regions.map((r) => group(r.name + "自动", "url-test," + r.auto + "," + autoOptions)),
+    "",
+    "[Proxy Chain]",
+    "# 第一跳由「中转」选择，第二跳由「落地节点」选择。",
+    "落地 = 中转,落地节点, udp=true",
+    "",
+    "[Remote Filter]",
+    ...lines,
+  ];
+}
+
+export function loonProfile(
+  base: string,
+  nodes: NodeConfig,
+  policy: Policy,
+  sources: LoonSources,
+): string {
+  const { before, after } = splitBase(base);
+  const { local, remote } = loonRules(policy, sources);
+  if (!local.at(-1)?.startsWith("FINAL,")) throw new Error("policy.yaml 缺少 Loon 的 FINAL 兜底");
+  return [
+    ...before,
+    ...proxySections(nodes, policy),
+    "",
+    "[Rule]",
+    ...local,
+    "",
+    "[Remote Rule]",
+    ...remote,
+    "",
+    ...after,
+  ].join(base.includes("\r\n") ? "\r\n" : "\n");
 }
