@@ -1,0 +1,321 @@
+# Main 是示例订阅名。使用 Sub-Store 时，填入 Loon 节点链接并将 enabled 改为 true。
+# 也可直接在 Loon 中添加其他订阅或本地节点。
+[Remote Proxy]
+Main = https://example.com/download/collection/Main?target=Loon,parser-enabled=false,enabled=false
+
+[General]
+ip-mode = v4-only
+ipv6-vif = auto
+interface-mode = auto
+
+# 默认关闭 Wi-Fi 共享。开启后使用下列端口。
+allow-wifi-access = false
+wifi-access-http-port = 7222
+wifi-access-socks5-port = 7221
+
+# skip-proxy 绕过 HTTP 代理，bypass-tun 让这些网段由系统路由。
+skip-proxy = localhost,*.local,127.0.0.1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
+bypass-tun = 10.0.0.0/8,100.64.0.0/10,127.0.0.0/8,169.254.0.0/16,172.16.0.0/12,192.0.0.0/24,192.0.2.0/24,192.88.99.0/24,192.168.0.0/16,198.51.100.0/24,203.0.113.0/24,224.0.0.0/4,255.255.255.255/32
+
+# 普通 DNS 只列备用地址，避免 Loon 补回 system。日常优先使用 DoH，查询回落在客户端关闭。
+dns-server = 223.5.5.5,119.29.29.29
+doh-server = https://223.5.5.5/dns-query,https://doh.pub/dns-query
+hijack-dns = *:53
+# 域名命中拒绝规则时，优先在 DNS 阶段返回回环地址。
+domain-reject-mode = DNS
+dns-reject-mode = LOOPBACKIP
+sni-sniffing = true
+
+# GeoIP 查国家和地区，ASN 查网络运营组织。两份库都用 Loon 支持的 MMDB 格式。
+geoip-url = https://raw.githubusercontent.com/Loyalsoldier/geoip/release/Country-without-asn.mmdb
+ipasn-url = https://raw.githubusercontent.com/P3TERX/GeoLite.mmdb/download/GeoLite2-ASN.mmdb
+
+# 允许语音使用 STUN。出口不支持 UDP 时拒绝该流量。
+disable-stun = false
+udp-fallback-mode = REJECT
+
+# 切换策略时保留已有连接，新连接使用新策略。
+disconnect-on-policy-change = false
+
+# 分别检测当前网络是否可用和节点延迟。
+internet-test-url = http://wifi.vivo.com.cn/generate_204
+proxy-test-url = https://www.gstatic.com/generate_204
+test-timeout = 5
+
+[Proxy Group]
+# 没有自建时，给「默认代理」选「自动选择」或可用地区。没有两跳时，把选了「落地」的业务切到「默认代理」。
+默认代理 = select,自建,自动选择,落地,香港,日本,美国,新加坡,台湾,韩国,其他
+AI = select,落地,默认代理,自建,香港,日本,美国,新加坡,台湾,韩国,其他
+社交 = select,落地,默认代理,自建,香港,日本,美国,新加坡,台湾,韩国,其他
+金融 = select,落地,默认代理,自建,香港,日本,美国,新加坡,台湾,韩国,其他
+开发服务 = select,落地,默认代理,自建,香港,日本,美国,新加坡,台湾,韩国,其他
+下载 = select,默认代理,香港,日本,美国,新加坡,台湾,韩国,其他,自建,落地,DIRECT
+流媒体 = select,默认代理,香港,日本,美国,新加坡,台湾,韩国,其他,自建,落地,DIRECT
+Steam 访问 = select,默认代理,香港,日本,美国,新加坡,台湾,韩国,其他,自建,落地,DIRECT
+Google = select,落地,默认代理,自建,香港,日本,美国,新加坡,台湾,韩国,其他
+微软 = select,落地,默认代理,自建,香港,日本,美国,新加坡,台湾,韩国,其他,DIRECT
+Apple = select,落地,默认代理,自建,香港,日本,美国,新加坡,台湾,韩国,其他,DIRECT
+漏网之鱼 = select,默认代理,落地,自建,香港,日本,美国,新加坡,台湾,韩国,其他,DIRECT,REJECT
+
+# 业务选「落地」才走两跳。「落地节点」只选末端，不按地区再分组。
+落地节点 = select,exits
+中转 = select,自动中转,relays
+自建 = select,relays
+
+# 地区首项自动，其后可逐个手选。其他地区只供手选。
+香港 = select,香港自动,hk
+日本 = select,日本自动,jp
+美国 = select,美国自动,us
+新加坡 = select,新加坡自动,sg
+台湾 = select,台湾自动,tw
+韩国 = select,韩国自动,kr
+其他 = select,other
+
+# 自动中转按候选顺序选择首个可用节点。手动指定中转时不回退。
+自动中转 = fallback,relays,interval=120,max-timeout=5000
+自动选择 = url-test,hk_auto,jp_auto,us_auto,sg_auto,tw_auto,kr_auto,interval=300,tolerance=50
+香港自动 = url-test,hk_auto,interval=300,tolerance=50
+日本自动 = url-test,jp_auto,interval=300,tolerance=50
+美国自动 = url-test,us_auto,interval=300,tolerance=50
+新加坡自动 = url-test,sg_auto,interval=300,tolerance=50
+台湾自动 = url-test,tw_auto,interval=300,tolerance=50
+韩国自动 = url-test,kr_auto,interval=300,tolerance=50
+
+[Proxy Chain]
+# 第一跳由「中转」选择，第二跳由「落地节点」选择。
+落地 = 中转,落地节点,udp=true
+
+[Remote Filter]
+# 从当前配置的本地节点和所有订阅中按名称筛选。
+# 自建和中转共用候选，选择互相独立。落地只在代理链中使用。
+relays = NameRegex,FilterKey="(?i)^(?!.*(?:(?:公告|剩余|剩餘|到期|流量重置|官网|官網|套餐)|(?:落地|(?<![a-z])exit(?![a-z])))).*(?:自建|\[中转\]|(?<![a-z])relay(?![a-z])).*"
+exits = NameRegex,FilterKey="(?i)^(?!.*(?:(?:公告|剩余|剩餘|到期|流量重置|官网|官網|套餐))).*(?:落地|(?<![a-z])exit(?![a-z])).*"
+
+# 常用地区的全部普通节点。其他地区和无法识别的节点归到 other。
+hk = NameRegex,FilterKey="(?i)^(?!.*(?:(?:自建|\[中转\]|(?<![a-z])relay(?![a-z]))|(?:落地|(?<![a-z])exit(?![a-z]))|(?:公告|剩余|剩餘|到期|流量重置|官网|官網|套餐))).*(?:香港|中国香港特别行政区|(?<![a-z])Hong[ -]?Kong[ -]?SAR[ -]?China(?![a-z])|(?<![a-z])HK(?![a-z])|中国香港|香港特别行政区|中國香港|(?<![a-z])Hong[ -]?Kong(?![a-z])|(?<![a-z])HKG(?![a-z])|🇭🇰).*"
+jp = NameRegex,FilterKey="(?i)^(?!.*(?:(?:自建|\[中转\]|(?<![a-z])relay(?![a-z]))|(?:落地|(?<![a-z])exit(?![a-z]))|(?:公告|剩余|剩餘|到期|流量重置|官网|官網|套餐))).*(?:日本|(?<![a-z])Japan(?![a-z])|(?<![a-z])JP(?![a-z])|(?<![a-z])JPN(?![a-z])|🇯🇵|东京|東京|(?<![a-z])Tokyo(?![a-z])|(?<![a-z])TYO(?![a-z])|(?<![a-z])NRT(?![a-z])|(?<![a-z])HND(?![a-z])|大阪|(?<![a-z])Osaka(?![a-z])|(?<![a-z])KIX(?![a-z])|名古屋|(?<![a-z])Nagoya(?![a-z])|福冈|福岡|(?<![a-z])Fukuoka(?![a-z])).*"
+us = NameRegex,FilterKey="(?i)^(?!.*(?:(?:自建|\[中转\]|(?<![a-z])relay(?![a-z]))|(?:落地|(?<![a-z])exit(?![a-z]))|(?:公告|剩余|剩餘|到期|流量重置|官网|官網|套餐))).*(?:美国(?!本土外小岛屿)|(?<![a-z])United[ -]?States(?![a-z])|(?<![a-z])US(?![a-z])|美國|(?<![a-z])United[ -]?States[ -]?of[ -]?America(?![a-z])|(?<![a-z])USA(?![a-z])|🇺🇸|洛杉矶|洛杉磯|(?<![a-z])Los[ -]?Angeles(?![a-z])|(?<![a-z])LAX(?![a-z])|圣何塞|聖何塞|(?<![a-z])San[ -]?Jose(?![a-z])|(?<![a-z])SJC(?![a-z])|西雅图|西雅圖|(?<![a-z])Seattle(?![a-z])|(?<![a-z])SEA(?![a-z])|旧金山|舊金山|(?<![a-z])San[ -]?Francisco(?![a-z])|(?<![a-z])SFO(?![a-z])|纽约|紐約|(?<![a-z])New[ -]?York(?![a-z])|(?<![a-z])NYC(?![a-z])|芝加哥|(?<![a-z])Chicago(?![a-z])|达拉斯|達拉斯|(?<![a-z])Dallas(?![a-z])|华盛顿|華盛頓|(?<![a-z])Washington(?![a-z])).*"
+sg = NameRegex,FilterKey="(?i)^(?!.*(?:(?:自建|\[中转\]|(?<![a-z])relay(?![a-z]))|(?:落地|(?<![a-z])exit(?![a-z]))|(?:公告|剩余|剩餘|到期|流量重置|官网|官網|套餐))).*(?:新加坡|(?<![a-z])Singapore(?![a-z])|(?<![a-z])SG(?![a-z])|狮城|獅城|(?<![a-z])SGP(?![a-z])|🇸🇬).*"
+tw = NameRegex,FilterKey="(?i)^(?!.*(?:(?:自建|\[中转\]|(?<![a-z])relay(?![a-z]))|(?:落地|(?<![a-z])exit(?![a-z]))|(?:公告|剩余|剩餘|到期|流量重置|官网|官網|套餐))).*(?:台湾|(?<![a-z])Taiwan(?![a-z])|(?<![a-z])TW(?![a-z])|台灣|臺灣|中国台湾|中國臺灣|(?<![a-z])TWN(?![a-z])|🇹🇼|台北|臺北|(?<![a-z])Taipei(?![a-z])|(?<![a-z])TPE(?![a-z])|台中|臺中|(?<![a-z])Taichung(?![a-z])|高雄|(?<![a-z])Kaohsiung(?![a-z])).*"
+kr = NameRegex,FilterKey="(?i)^(?!.*(?:(?:自建|\[中转\]|(?<![a-z])relay(?![a-z]))|(?:落地|(?<![a-z])exit(?![a-z]))|(?:公告|剩余|剩餘|到期|流量重置|官网|官網|套餐))).*(?:韩国|(?<![a-z])South[ -]?Korea(?![a-z])|(?<![a-z])KR(?![a-z])|韓國|南韩|南韓|(?<!North[ -])(?<![a-z])Korea(?![a-z])|(?<![a-z])KOR(?![a-z])|🇰🇷|首尔|首爾|(?<![a-z])Seoul(?![a-z])|(?<![a-z])ICN(?![a-z])|釜山|(?<![a-z])Busan(?![a-z])).*"
+other = NameRegex,FilterKey="(?i)^(?!.*(?:(?:自建|\[中转\]|(?<![a-z])relay(?![a-z]))|(?:落地|(?<![a-z])exit(?![a-z]))|(?:公告|剩余|剩餘|到期|流量重置|官网|官網|套餐)|(?:香港|中国香港特别行政区|(?<![a-z])Hong[ -]?Kong[ -]?SAR[ -]?China(?![a-z])|(?<![a-z])HK(?![a-z])|中国香港|香港特别行政区|中國香港|(?<![a-z])Hong[ -]?Kong(?![a-z])|(?<![a-z])HKG(?![a-z])|🇭🇰)|(?:日本|(?<![a-z])Japan(?![a-z])|(?<![a-z])JP(?![a-z])|(?<![a-z])JPN(?![a-z])|🇯🇵|东京|東京|(?<![a-z])Tokyo(?![a-z])|(?<![a-z])TYO(?![a-z])|(?<![a-z])NRT(?![a-z])|(?<![a-z])HND(?![a-z])|大阪|(?<![a-z])Osaka(?![a-z])|(?<![a-z])KIX(?![a-z])|名古屋|(?<![a-z])Nagoya(?![a-z])|福冈|福岡|(?<![a-z])Fukuoka(?![a-z]))|(?:美国(?!本土外小岛屿)|(?<![a-z])United[ -]?States(?![a-z])|(?<![a-z])US(?![a-z])|美國|(?<![a-z])United[ -]?States[ -]?of[ -]?America(?![a-z])|(?<![a-z])USA(?![a-z])|🇺🇸|洛杉矶|洛杉磯|(?<![a-z])Los[ -]?Angeles(?![a-z])|(?<![a-z])LAX(?![a-z])|圣何塞|聖何塞|(?<![a-z])San[ -]?Jose(?![a-z])|(?<![a-z])SJC(?![a-z])|西雅图|西雅圖|(?<![a-z])Seattle(?![a-z])|(?<![a-z])SEA(?![a-z])|旧金山|舊金山|(?<![a-z])San[ -]?Francisco(?![a-z])|(?<![a-z])SFO(?![a-z])|纽约|紐約|(?<![a-z])New[ -]?York(?![a-z])|(?<![a-z])NYC(?![a-z])|芝加哥|(?<![a-z])Chicago(?![a-z])|达拉斯|達拉斯|(?<![a-z])Dallas(?![a-z])|华盛顿|華盛頓|(?<![a-z])Washington(?![a-z]))|(?:新加坡|(?<![a-z])Singapore(?![a-z])|(?<![a-z])SG(?![a-z])|狮城|獅城|(?<![a-z])SGP(?![a-z])|🇸🇬)|(?:台湾|(?<![a-z])Taiwan(?![a-z])|(?<![a-z])TW(?![a-z])|台灣|臺灣|中国台湾|中國臺灣|(?<![a-z])TWN(?![a-z])|🇹🇼|台北|臺北|(?<![a-z])Taipei(?![a-z])|(?<![a-z])TPE(?![a-z])|台中|臺中|(?<![a-z])Taichung(?![a-z])|高雄|(?<![a-z])Kaohsiung(?![a-z]))|(?:韩国|(?<![a-z])South[ -]?Korea(?![a-z])|(?<![a-z])KR(?![a-z])|韓國|南韩|南韓|(?<!North[ -])(?<![a-z])Korea(?![a-z])|(?<![a-z])KOR(?![a-z])|🇰🇷|首尔|首爾|(?<![a-z])Seoul(?![a-z])|(?<![a-z])ICN(?![a-z])|釜山|(?<![a-z])Busan(?![a-z])))).*"
+
+# 自动选择排除手选标记和 4 倍及以上的普通节点。
+hk_auto = NameRegex,FilterKey="(?i)^(?!.*(?:(?:自建|\[中转\]|(?<![a-z])relay(?![a-z]))|(?:落地|(?<![a-z])exit(?![a-z]))|(?:公告|剩余|剩餘|到期|流量重置|官网|官網|套餐)|(?:手选|手动|手選|手動|manual)|(?:(?<![0-9０-９])(?:(?<![0-9０-９][.．])|(?<=(?<![0-9])0[1-9][.])|(?=[0-9]+[.][0-9]+ *[倍x×]))(?![0０][1-9１-９][.．])[0０]*(?:[5-9５-９]|[4４]|[1-9１-９][0-9０-９]{1,})(?:[.．][0-9０-９]+)? *(?:倍(?!率)|×(?![0-9０-９])|[xｘ](?![a-z0-9０-９]))|(?:(?<![a-z])[xｘ×]|倍率 *[:：=]?) *(?![0０][1-9１-９][.．])[0０]*(?:[5-9５-９]|[4４]|[1-9１-９][0-9０-９]{1,})(?:[.．][0-9０-９]+)?(?![0-9０-９])))).*(?:香港|中国香港特别行政区|(?<![a-z])Hong[ -]?Kong[ -]?SAR[ -]?China(?![a-z])|(?<![a-z])HK(?![a-z])|中国香港|香港特别行政区|中國香港|(?<![a-z])Hong[ -]?Kong(?![a-z])|(?<![a-z])HKG(?![a-z])|🇭🇰).*"
+jp_auto = NameRegex,FilterKey="(?i)^(?!.*(?:(?:自建|\[中转\]|(?<![a-z])relay(?![a-z]))|(?:落地|(?<![a-z])exit(?![a-z]))|(?:公告|剩余|剩餘|到期|流量重置|官网|官網|套餐)|(?:手选|手动|手選|手動|manual)|(?:(?<![0-9０-９])(?:(?<![0-9０-９][.．])|(?<=(?<![0-9])0[1-9][.])|(?=[0-9]+[.][0-9]+ *[倍x×]))(?![0０][1-9１-９][.．])[0０]*(?:[5-9５-９]|[4４]|[1-9１-９][0-9０-９]{1,})(?:[.．][0-9０-９]+)? *(?:倍(?!率)|×(?![0-9０-９])|[xｘ](?![a-z0-9０-９]))|(?:(?<![a-z])[xｘ×]|倍率 *[:：=]?) *(?![0０][1-9１-９][.．])[0０]*(?:[5-9５-９]|[4４]|[1-9１-９][0-9０-９]{1,})(?:[.．][0-9０-９]+)?(?![0-9０-９])))).*(?:日本|(?<![a-z])Japan(?![a-z])|(?<![a-z])JP(?![a-z])|(?<![a-z])JPN(?![a-z])|🇯🇵|东京|東京|(?<![a-z])Tokyo(?![a-z])|(?<![a-z])TYO(?![a-z])|(?<![a-z])NRT(?![a-z])|(?<![a-z])HND(?![a-z])|大阪|(?<![a-z])Osaka(?![a-z])|(?<![a-z])KIX(?![a-z])|名古屋|(?<![a-z])Nagoya(?![a-z])|福冈|福岡|(?<![a-z])Fukuoka(?![a-z])).*"
+us_auto = NameRegex,FilterKey="(?i)^(?!.*(?:(?:自建|\[中转\]|(?<![a-z])relay(?![a-z]))|(?:落地|(?<![a-z])exit(?![a-z]))|(?:公告|剩余|剩餘|到期|流量重置|官网|官網|套餐)|(?:手选|手动|手選|手動|manual)|(?:(?<![0-9０-９])(?:(?<![0-9０-９][.．])|(?<=(?<![0-9])0[1-9][.])|(?=[0-9]+[.][0-9]+ *[倍x×]))(?![0０][1-9１-９][.．])[0０]*(?:[5-9５-９]|[4４]|[1-9１-９][0-9０-９]{1,})(?:[.．][0-9０-９]+)? *(?:倍(?!率)|×(?![0-9０-９])|[xｘ](?![a-z0-9０-９]))|(?:(?<![a-z])[xｘ×]|倍率 *[:：=]?) *(?![0０][1-9１-９][.．])[0０]*(?:[5-9５-９]|[4４]|[1-9１-９][0-9０-９]{1,})(?:[.．][0-9０-９]+)?(?![0-9０-９])))).*(?:美国(?!本土外小岛屿)|(?<![a-z])United[ -]?States(?![a-z])|(?<![a-z])US(?![a-z])|美國|(?<![a-z])United[ -]?States[ -]?of[ -]?America(?![a-z])|(?<![a-z])USA(?![a-z])|🇺🇸|洛杉矶|洛杉磯|(?<![a-z])Los[ -]?Angeles(?![a-z])|(?<![a-z])LAX(?![a-z])|圣何塞|聖何塞|(?<![a-z])San[ -]?Jose(?![a-z])|(?<![a-z])SJC(?![a-z])|西雅图|西雅圖|(?<![a-z])Seattle(?![a-z])|(?<![a-z])SEA(?![a-z])|旧金山|舊金山|(?<![a-z])San[ -]?Francisco(?![a-z])|(?<![a-z])SFO(?![a-z])|纽约|紐約|(?<![a-z])New[ -]?York(?![a-z])|(?<![a-z])NYC(?![a-z])|芝加哥|(?<![a-z])Chicago(?![a-z])|达拉斯|達拉斯|(?<![a-z])Dallas(?![a-z])|华盛顿|華盛頓|(?<![a-z])Washington(?![a-z])).*"
+sg_auto = NameRegex,FilterKey="(?i)^(?!.*(?:(?:自建|\[中转\]|(?<![a-z])relay(?![a-z]))|(?:落地|(?<![a-z])exit(?![a-z]))|(?:公告|剩余|剩餘|到期|流量重置|官网|官網|套餐)|(?:手选|手动|手選|手動|manual)|(?:(?<![0-9０-９])(?:(?<![0-9０-９][.．])|(?<=(?<![0-9])0[1-9][.])|(?=[0-9]+[.][0-9]+ *[倍x×]))(?![0０][1-9１-９][.．])[0０]*(?:[5-9５-９]|[4４]|[1-9１-９][0-9０-９]{1,})(?:[.．][0-9０-９]+)? *(?:倍(?!率)|×(?![0-9０-９])|[xｘ](?![a-z0-9０-９]))|(?:(?<![a-z])[xｘ×]|倍率 *[:：=]?) *(?![0０][1-9１-９][.．])[0０]*(?:[5-9５-９]|[4４]|[1-9１-９][0-9０-９]{1,})(?:[.．][0-9０-９]+)?(?![0-9０-９])))).*(?:新加坡|(?<![a-z])Singapore(?![a-z])|(?<![a-z])SG(?![a-z])|狮城|獅城|(?<![a-z])SGP(?![a-z])|🇸🇬).*"
+tw_auto = NameRegex,FilterKey="(?i)^(?!.*(?:(?:自建|\[中转\]|(?<![a-z])relay(?![a-z]))|(?:落地|(?<![a-z])exit(?![a-z]))|(?:公告|剩余|剩餘|到期|流量重置|官网|官網|套餐)|(?:手选|手动|手選|手動|manual)|(?:(?<![0-9０-９])(?:(?<![0-9０-９][.．])|(?<=(?<![0-9])0[1-9][.])|(?=[0-9]+[.][0-9]+ *[倍x×]))(?![0０][1-9１-９][.．])[0０]*(?:[5-9５-９]|[4４]|[1-9１-９][0-9０-９]{1,})(?:[.．][0-9０-９]+)? *(?:倍(?!率)|×(?![0-9０-９])|[xｘ](?![a-z0-9０-９]))|(?:(?<![a-z])[xｘ×]|倍率 *[:：=]?) *(?![0０][1-9１-９][.．])[0０]*(?:[5-9５-９]|[4４]|[1-9１-９][0-9０-９]{1,})(?:[.．][0-9０-９]+)?(?![0-9０-９])))).*(?:台湾|(?<![a-z])Taiwan(?![a-z])|(?<![a-z])TW(?![a-z])|台灣|臺灣|中国台湾|中國臺灣|(?<![a-z])TWN(?![a-z])|🇹🇼|台北|臺北|(?<![a-z])Taipei(?![a-z])|(?<![a-z])TPE(?![a-z])|台中|臺中|(?<![a-z])Taichung(?![a-z])|高雄|(?<![a-z])Kaohsiung(?![a-z])).*"
+kr_auto = NameRegex,FilterKey="(?i)^(?!.*(?:(?:自建|\[中转\]|(?<![a-z])relay(?![a-z]))|(?:落地|(?<![a-z])exit(?![a-z]))|(?:公告|剩余|剩餘|到期|流量重置|官网|官網|套餐)|(?:手选|手动|手選|手動|manual)|(?:(?<![0-9０-９])(?:(?<![0-9０-９][.．])|(?<=(?<![0-9])0[1-9][.])|(?=[0-9]+[.][0-9]+ *[倍x×]))(?![0０][1-9１-９][.．])[0０]*(?:[5-9５-９]|[4４]|[1-9１-９][0-9０-９]{1,})(?:[.．][0-9０-９]+)? *(?:倍(?!率)|×(?![0-9０-９])|[xｘ](?![a-z0-9０-９]))|(?:(?<![a-z])[xｘ×]|倍率 *[:：=]?) *(?![0０][1-9１-９][.．])[0０]*(?:[5-9５-９]|[4４]|[1-9１-９][0-9０-９]{1,})(?:[.．][0-9０-９]+)?(?![0-9０-９])))).*(?:韩国|(?<![a-z])South[ -]?Korea(?![a-z])|(?<![a-z])KR(?![a-z])|韓國|南韩|南韓|(?<!North[ -])(?<![a-z])Korea(?![a-z])|(?<![a-z])KOR(?![a-z])|🇰🇷|首尔|首爾|(?<![a-z])Seoul(?![a-z])|(?<![a-z])ICN(?![a-z])|釜山|(?<![a-z])Busan(?![a-z])).*"
+
+[Rule]
+AND,((DOMAIN-WILDCARD,[a-z]*),(NOT,((DOMAIN-WILDCARD,*[!a-z0-9-]*))),(NOT,((DOMAIN-WILDCARD,*-)))),DIRECT
+
+DOMAIN-SUFFIX,hf.co,下载
+DOMAIN,cdn-lfs.huggingface.co,下载
+DOMAIN,registry.ollama.ai,下载
+DOMAIN,registry.ollama.com,下载
+DOMAIN,download.pytorch.org,下载
+
+DOMAIN,copilot.github.com,AI
+DOMAIN-WILDCARD,chatgpt-async-webps-prod-*-*.webpubsub.azure.com,AI
+
+IP-CIDR,104.244.41.0/24,社交,no-resolve
+IP-CIDR,157.240.159.0/24,社交,no-resolve
+
+DOMAIN,drive.google.com,下载
+DOMAIN,drive.usercontent.google.com,下载
+DOMAIN,proxy.golang.org,下载
+DOMAIN,maven.google.com,下载
+DOMAIN-WILDCARD,*.dkr.ecr.*.amazonaws.com,下载
+
+DOMAIN-SUFFIX,futu.cn,DIRECT
+DOMAIN-SUFFIX,longbridge.cn,DIRECT
+
+DOMAIN-SUFFIX,paypal.cn,金融
+DOMAIN-SUFFIX,phantom.com,金融
+DOMAIN-SUFFIX,pancakeswap.finance,金融
+DOMAIN-SUFFIX,itiger.com,金融
+DOMAIN-SUFFIX,tigerbrokers.com,金融
+DOMAIN-SUFFIX,tigerbrokers.com.sg,金融
+DOMAIN-SUFFIX,braintree-api.com,金融
+DOMAIN-SUFFIX,cardinalcommerce.com,金融
+DOMAIN-SUFFIX,cardinaltrusted.com,金融
+DOMAIN-SUFFIX,square.link,金融
+DOMAIN-SUFFIX,americanexpress.com,金融
+DOMAIN-SUFFIX,amex.com,金融
+DOMAIN-SUFFIX,revolut.com,金融
+DOMAIN-SUFFIX,payoneer.com,金融
+DOMAIN-SUFFIX,adyen.com,金融
+DOMAIN-SUFFIX,adyenpayments.com,金融
+DOMAIN-SUFFIX,checkout.com,金融
+DOMAIN-SUFFIX,klarna.com,金融
+DOMAIN-SUFFIX,worldpay.com,金融
+DOMAIN-SUFFIX,bochk.com,金融
+DOMAIN-SUFFIX,hangseng.com,金融
+DOMAIN-SUFFIX,citibank.com.hk,金融
+DOMAIN-SUFFIX,dbs.com.hk,金融
+DOMAIN-SUFFIX,dbs.com.sg,金融
+DOMAIN-SUFFIX,dbs.com,金融
+DOMAIN-SUFFIX,ocbc.com,金融
+DOMAIN-SUFFIX,chase.com,金融
+DOMAIN-SUFFIX,bankofamerica.com,金融
+DOMAIN-SUFFIX,citi.com,金融
+DOMAIN-SUFFIX,citibank.com,金融
+DOMAIN-SUFFIX,wellsfargo.com,金融
+DOMAIN-SUFFIX,capitalone.com,金融
+DOMAIN-SUFFIX,firstrade.com,金融
+DOMAIN-SUFFIX,fidelity.com,金融
+DOMAIN-SUFFIX,webull.com,金融
+DOMAIN-SUFFIX,robinhood.com,金融
+DOMAIN-SUFFIX,tradingview.com,金融
+DOMAIN,amazon.com,金融
+DOMAIN,www.amazon.com,金融
+DOMAIN,pay.amazon.com,金融
+DOMAIN,payments.amazon.com,金融
+DOMAIN,amazon.co.jp,金融
+DOMAIN,www.amazon.co.jp,金融
+DOMAIN-SUFFIX,rakuten.co.jp,金融
+DOMAIN-SUFFIX,rakuten.ne.jp,金融
+DOMAIN-SUFFIX,rakuten.com,金融
+
+DOMAIN,content-origin.steampowered.com,DIRECT
+DOMAIN,edge.steam-dns.top.comcast.net,DIRECT
+DOMAIN,steam.apac.qtlglb.com,DIRECT
+DOMAIN,steam.eca.qtlglb.com,DIRECT
+DOMAIN,steam.naeu.qtlglb.com,DIRECT
+DOMAIN,steam.ru.qtlglb.com,DIRECT
+DOMAIN-SUFFIX,content.steampowered.com,DIRECT
+DOMAIN,test.steampowered.com,DIRECT
+
+AND,((DOMAIN-SUFFIX,steampowered.com),(OR,((DEST-PORT,80),(DEST-PORT,443)))),Steam 访问
+AND,((DOMAIN-SUFFIX,steamcommunity.com),(OR,((DEST-PORT,80),(DEST-PORT,443)))),Steam 访问
+AND,((DOMAIN-SUFFIX,steamstatic.com),(OR,((DEST-PORT,80),(DEST-PORT,443)))),Steam 访问
+AND,((DOMAIN-SUFFIX,steamusercontent.com),(OR,((DEST-PORT,80),(DEST-PORT,443)))),Steam 访问
+AND,((DOMAIN-SUFFIX,s.team),(OR,((DEST-PORT,80),(DEST-PORT,443)))),Steam 访问
+AND,((DOMAIN-SUFFIX,steam-chat.com),(OR,((DEST-PORT,80),(DEST-PORT,443)))),Steam 访问
+AND,((DOMAIN-SUFFIX,steam-api.com),(OR,((DEST-PORT,80),(DEST-PORT,443)))),Steam 访问
+AND,((DOMAIN-SUFFIX,steam.tv),(OR,((DEST-PORT,80),(DEST-PORT,443)))),Steam 访问
+AND,((DOMAIN-SUFFIX,steamdeck.com),(OR,((DEST-PORT,80),(DEST-PORT,443)))),Steam 访问
+AND,((DOMAIN,steambroadcast.akamaized.net),(OR,((DEST-PORT,80),(DEST-PORT,443)))),Steam 访问
+AND,((DOMAIN,steammobile.akamaized.net),(OR,((DEST-PORT,80),(DEST-PORT,443)))),Steam 访问
+AND,((DOMAIN-WILDCARD,steam*-a.akamaihd.net),(OR,((DEST-PORT,80),(DEST-PORT,443)))),Steam 访问
+AND,((DOMAIN,steamcommunity-a.akamaihd.net.edgesuite.net),(OR,((DEST-PORT,80),(DEST-PORT,443)))),Steam 访问
+AND,((DOMAIN,steamugcquincy.blob.core.windows.net),(OR,((DEST-PORT,80),(DEST-PORT,443)))),Steam 访问
+AND,((DOMAIN,steamcloudsweden.blob.core.windows.net),(OR,((DEST-PORT,80),(DEST-PORT,443)))),Steam 访问
+
+DOMAIN,api.nuget.org,下载
+DOMAIN,globalcdn.nuget.org,下载
+
+DOMAIN-SUFFIX,dash.cloudflare.com,开发服务
+DOMAIN,api.cloudflare.com,开发服务
+DOMAIN-SUFFIX,console.aws.amazon.com,开发服务
+DOMAIN-SUFFIX,signin.aws.amazon.com,开发服务
+DOMAIN-SUFFIX,signin.aws,开发服务
+DOMAIN-SUFFIX,console.api.aws,开发服务
+DOMAIN-SUFFIX,console.aws.a2z.com,开发服务
+DOMAIN-SUFFIX,console-api.aws.amazon.com,开发服务
+DOMAIN,vercel.com,开发服务
+DOMAIN,api.vercel.com,开发服务
+DOMAIN,app.netlify.com,开发服务
+DOMAIN,api.netlify.com,开发服务
+DOMAIN,cloud.digitalocean.com,开发服务
+DOMAIN,api.digitalocean.com,开发服务
+
+GEOIP,CN,DIRECT,no-resolve
+
+FINAL,漏网之鱼
+
+[Remote Rule]
+https://raw.githubusercontent.com/sddpljx/split-rules/main/rules/geo/geosite/private.list,policy=DIRECT,tag=局域网,enabled=true
+
+https://ruleset.skk.moe/LegacyClashPremium/ip/ai.txt,policy=AI,tag=ChatGPT 语音 IP,enabled=true
+https://raw.githubusercontent.com/kaze-kaze/routing-rules/release/surge/upstream/v2fly/category-ai-!cn.list,policy=AI,tag=AI 服务,enabled=true
+
+https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/category-social-media-!cn.list,policy=社交,tag=社交合集,enabled=true
+https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/meta.list,policy=社交,tag=Meta,enabled=true
+https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/discord.list,policy=社交,tag=Discord,enabled=true
+https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/reddit.list,policy=社交,tag=Reddit,enabled=true
+https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/tiktok.list,policy=社交,tag=TikTok,enabled=true
+https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/line.list,policy=社交,tag=LINE,enabled=true
+https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/signal.list,policy=社交,tag=Signal,enabled=true
+https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/snap.list,policy=社交,tag=Snapchat,enabled=true
+https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/pinterest.list,policy=社交,tag=Pinterest,enabled=true
+https://raw.githubusercontent.com/dler-io/Rules/main/Surge/Surge%203/Provider/Telegram.list,policy=社交,tag=Telegram,enabled=true
+https://raw.githubusercontent.com/sddpljx/split-rules/main/rules/geo/geosite/facebook.list,policy=社交,tag=Facebook,enabled=true
+https://raw.githubusercontent.com/sddpljx/split-rules/main/rules/geo/geosite/twitter.list,policy=社交,tag=X,enabled=true
+
+https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/youtube.list,policy=流媒体,tag=YouTube,enabled=true
+https://raw.githubusercontent.com/sddpljx/split-rules/main/rules/geo/geosite/netflix.list,policy=流媒体,tag=Netflix,enabled=true
+https://raw.githubusercontent.com/kaze-kaze/routing-rules/release/surge/upstream/v2fly/disney.list,policy=流媒体,tag=Disney 与 Hulu,enabled=true
+https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/hbo.list,policy=流媒体,tag=HBO,enabled=true
+https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/primevideo.list,policy=流媒体,tag=Prime Video,enabled=true
+https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/twitch.list,policy=流媒体,tag=Twitch,enabled=true
+https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/spotify.list,policy=流媒体,tag=Spotify,enabled=true
+https://raw.githubusercontent.com/kaze-kaze/routing-rules/release/surge/upstream/v2fly/vimeo.list,policy=流媒体,tag=Vimeo,enabled=true
+
+https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/category-netdisk-!cn.list,policy=下载,tag=境外网盘,enabled=true
+https://raw.githubusercontent.com/kaze-kaze/routing-rules/release/surge/upstream/v2fly/category-container.list,policy=下载,tag=容器镜像,enabled=true
+
+https://raw.githubusercontent.com/kaze-kaze/routing-rules/release/surge/upstream/v2fly/google.list,policy=Google,tag=Google 服务,enabled=true
+
+https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/paypal.list,policy=金融,tag=PayPal,enabled=true
+https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/category-cryptocurrency.list,policy=金融,tag=加密货币,enabled=true
+https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/futu.list,policy=金融,tag=富途与 moomoo,enabled=true
+https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/longbridge.list,policy=金融,tag=长桥,enabled=true
+
+https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/category-ntp.list,policy=DIRECT,tag=网络校时,enabled=true
+https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/connectivity-check.list,policy=DIRECT,tag=联网检测,enabled=true
+https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/apple-update.list,policy=DIRECT,tag=Apple 更新,enabled=true
+https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/win-update.list,policy=DIRECT,tag=Windows 更新,enabled=true
+https://raw.githubusercontent.com/kaze-kaze/routing-rules/release/surge/upstream/v2fly/category-games@cn.list,policy=DIRECT,tag=国内游戏,enabled=true
+https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/apple@cn.list,policy=DIRECT,tag=Apple 中国,enabled=true
+https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/microsoft@cn.list,policy=DIRECT,tag=微软中国,enabled=true
+https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/nvidia@cn.list,policy=DIRECT,tag=NVIDIA 中国,enabled=true
+https://raw.githubusercontent.com/Loyalsoldier/surge-rules/release/ruleset/direct.txt,policy=DIRECT,tag=国内域名,enabled=true
+
+https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/stripe.list,policy=金融,tag=Stripe 与 Link,enabled=true
+https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/wise.list,policy=金融,tag=Wise,enabled=true
+https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/squareup.list,policy=金融,tag=Square 与 Cash App,enabled=true
+https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/visa.list,policy=金融,tag=Visa,enabled=true
+https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/mastercard.list,policy=金融,tag=Mastercard,enabled=true
+https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/hsbc.list,policy=金融,tag=汇丰,enabled=true
+https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/standardchartered.list,policy=金融,tag=渣打,enabled=true
+https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/n26.list,policy=金融,tag=N26,enabled=true
+https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/ifast.list,policy=金融,tag=iFAST,enabled=true
+https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/ibkr.list,policy=金融,tag=盈透证券,enabled=true
+https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/schwab.list,policy=金融,tag=嘉信理财,enabled=true
+https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/ebay.list,policy=金融,tag=eBay,enabled=true
+https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/shopify.list,policy=金融,tag=Shopify,enabled=true
+https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/shopee.list,policy=金融,tag=Shopee,enabled=true
+https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/walmart.list,policy=金融,tag=Walmart,enabled=true
+
+https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/classical/PfSteamDownloadWorld.list,policy=DIRECT,tag=Steam 下载,enabled=true
+
+https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/category-game-platforms-download.list,policy=下载,tag=游戏平台下载,enabled=true
+https://raw.githubusercontent.com/AlexKris/rules/main/loon/domainset/download.list,policy=下载,tag=通用下载,enabled=true
+
+https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/github.list,policy=开发服务,tag=GitHub,enabled=true
+https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/gitlab.list,policy=开发服务,tag=GitLab,enabled=true
+https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/atlassian.list,policy=开发服务,tag=Atlassian 与 Bitbucket,enabled=true
+https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/jetbrains.list,policy=开发服务,tag=JetBrains,enabled=true
+https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/stackexchange.list,policy=开发服务,tag=Stack Exchange,enabled=true
+https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/docker.list,policy=开发服务,tag=Docker,enabled=true
+
+https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/microsoft.list,policy=微软,tag=微软服务,enabled=true
+
+https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/apple.list,policy=Apple,tag=Apple 服务,enabled=true
+
+https://raw.githubusercontent.com/Loyalsoldier/surge-rules/release/ruleset/proxy.txt,policy=默认代理,tag=其他境外域名,enabled=true
+
+[Plugin]
+# Sub-Store 导出的 Loon 格式可直接使用。其他格式按需在订阅中选择「Loon 订阅解析器」。
+https://raw.githubusercontent.com/sub-store-org/Sub-Store/master/config/Loon-parser.plugin, enabled=true
+
+# 以下两项默认关闭。需要时按顺序开启 HTTPDNS 拦截和广告平台拦截。
+https://hub.kelee.one/plugins/Block_HTTPDNS.lpx, pin=true, enabled=false
+https://hub.kelee.one/plugins/BlockAdvertisers.lpx, pin=true, enabled=false
+
+[MITM]
+# 仅按所选插件的需要在设备上设置证书。共享配置不写私钥或全局通配域名。
+skip-server-cert-verify = false
