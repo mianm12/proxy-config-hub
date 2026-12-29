@@ -1,0 +1,23 @@
+{
+  "vendors": {
+    "DMIT": [],
+    "BWH": ["搬瓦工", "BandwagonHost", "Bandwagon Host", "Bandwagon"],
+    "VIRCS": [],
+    "AAITR": [],
+    "QQPW": [],
+    "Vultr": [],
+    "Hetzner": [],
+    "Linode": [],
+    "DigitalOcean": ["Digital Ocean"],
+    "AWS": ["Amazon Web Services"],
+    "Oracle": ["甲骨文", "Oracle Cloud"],
+    "VPS": [],
+    "AS": []
+  },
+  "tiers": {
+    "WEE": [],
+    "W1": [],
+    "EB": [],
+    "Pro": []
+  }
+}

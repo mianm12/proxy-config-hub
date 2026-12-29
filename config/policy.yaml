@@ -1,0 +1,191 @@
+# 菜单首项是初始选择。「地区」展开成各地区组，也可以点名某个地区放到最前面。
+menus:
+  默认: [自建, 自动选择, 落地, 地区]
+  落地优先: [落地, 默认代理, 自建, 地区]
+  流量优先: [默认代理, 地区, 自建, 落地, DIRECT]
+  账号: [落地, 默认代理, 自建, 地区, DIRECT]
+  兜底: [默认代理, 落地, 自建, 地区, DIRECT, REJECT]
+
+# 面板按这里的顺序显示业务。复用同一菜单的组各自保存选择。
+groups:
+  - {name: 默认代理, menu: 默认}
+  - {name: AI, menu: 落地优先}
+  - {name: 社交, menu: 落地优先}
+  - {name: 金融, menu: 落地优先}
+  - {name: 开发服务, menu: 落地优先}
+  - {name: 下载, menu: 流量优先}
+  - {name: 流媒体, menu: 流量优先}
+  - {name: Steam 访问, menu: 流量优先}
+  - {name: Google, menu: 落地优先}
+  - {name: 微软, menu: 账号}
+  - {name: Apple, menu: 账号}
+  - {name: 漏网之鱼, menu: 兜底}
+
+# 自定义集合只写条件，在下方 match 中引用集合名。单条例外可直接写在 match 里。
+rule-sets:
+  # 单个平台的上游列表未覆盖的支付接口和验证服务。
+  payment-extra:
+    - DOMAIN-SUFFIX,braintree-api.com
+    - DOMAIN-SUFFIX,cardinalcommerce.com
+    - DOMAIN-SUFFIX,cardinaltrusted.com
+    - DOMAIN-SUFFIX,square.link
+    - DOMAIN-SUFFIX,americanexpress.com
+    - DOMAIN-SUFFIX,amex.com
+    - DOMAIN-SUFFIX,revolut.com
+    - DOMAIN-SUFFIX,payoneer.com
+    - DOMAIN-SUFFIX,adyen.com
+    - DOMAIN-SUFFIX,adyenpayments.com
+    - DOMAIN-SUFFIX,checkout.com
+    - DOMAIN-SUFFIX,klarna.com
+    - DOMAIN-SUFFIX,worldpay.com
+
+  # 常用境外银行和券商。具有独立上游的机构在 routes 中引用。
+  bank-extra:
+    - DOMAIN-SUFFIX,bochk.com
+    - DOMAIN-SUFFIX,hangseng.com
+    - DOMAIN-SUFFIX,citibank.com.hk
+    - DOMAIN-SUFFIX,dbs.com.hk
+    - DOMAIN-SUFFIX,dbs.com.sg
+    - DOMAIN-SUFFIX,dbs.com
+    - DOMAIN-SUFFIX,ocbc.com
+    - DOMAIN-SUFFIX,chase.com
+    - DOMAIN-SUFFIX,bankofamerica.com
+    - DOMAIN-SUFFIX,citi.com
+    - DOMAIN-SUFFIX,citibank.com
+    - DOMAIN-SUFFIX,wellsfargo.com
+    - DOMAIN-SUFFIX,capitalone.com
+  broker-extra:
+    - DOMAIN-SUFFIX,firstrade.com
+    - DOMAIN-SUFFIX,fidelity.com
+    - DOMAIN-SUFFIX,webull.com
+    - DOMAIN-SUFFIX,robinhood.com
+    - DOMAIN-SUFFIX,tradingview.com
+
+  # 仅选商城与支付入口，避免连带 AWS、Prime Video、Kobo 和 Viber。
+  storefront:
+    - DOMAIN,amazon.com
+    - DOMAIN,www.amazon.com
+    - DOMAIN,pay.amazon.com
+    - DOMAIN,payments.amazon.com
+    - DOMAIN,amazon.co.jp
+    - DOMAIN,www.amazon.co.jp
+    - DOMAIN-SUFFIX,rakuten.co.jp
+    - DOMAIN-SUFFIX,rakuten.ne.jp
+    - DOMAIN-SUFFIX,rakuten.com
+
+  # 云平台仅选管理入口，不接管公共验证、STUN、对象存储和第三方托管站。
+  cloud-console:
+    - DOMAIN-SUFFIX,dash.cloudflare.com
+    - DOMAIN,api.cloudflare.com
+    - DOMAIN-SUFFIX,console.aws.amazon.com
+    - DOMAIN-SUFFIX,signin.aws.amazon.com
+    - DOMAIN-SUFFIX,signin.aws
+    - DOMAIN-SUFFIX,console.api.aws
+    - DOMAIN-SUFFIX,console.aws.a2z.com
+    - DOMAIN-SUFFIX,console-api.aws.amazon.com
+    - DOMAIN,vercel.com
+    - DOMAIN,api.vercel.com
+    - DOMAIN,app.netlify.com
+    - DOMAIN,api.netlify.com
+    - DOMAIN,cloud.digitalocean.com
+    - DOMAIN,api.digitalocean.com
+
+# 从上往下分流。match 接受上游标识、集合名和不带出口的条件。
+# native 在此处插入客户端原生规则。Loon 本地和远程规则各自保持顺序。
+routes:
+  - {to: DIRECT, match: [private]}
+  # - {to: 社交, match: ["DOMAIN,api.example.net"]}
+
+  - native: ads                       # 仅 Mihomo
+  - {native: chatgpt_voice, to: AI}   # Mihomo 限制协议和端口，Loon 只按 IP 匹配。
+
+  # 模型存储先于 AI 主站。
+  - to: 下载
+    match:
+      - DOMAIN-SUFFIX,hf.co
+      - DOMAIN,cdn-lfs.huggingface.co
+      - DOMAIN,registry.ollama.ai
+      - DOMAIN,registry.ollama.com
+      - DOMAIN,download.pytorch.org
+
+  - to: AI
+    match:
+      - DOMAIN,copilot.github.com
+      - category-ai-!cn
+      - {loon: "DOMAIN-WILDCARD,chatgpt-async-webps-prod-*-*.webpubsub.azure.com"}
+
+  - to: 社交
+    match:
+      - category-social-media-!cn
+      - meta
+      - discord
+      - reddit
+      - tiktok
+      - line
+      - signal
+      - snap
+      - pinterest
+      - telegram
+      - facebook
+      - twitter
+      - {loon: "IP-CIDR,104.244.41.0/24,no-resolve"}
+      - {loon: "IP-CIDR,157.240.159.0/24,no-resolve"}
+
+  - to: 流媒体
+    match: [youtube, netflix, disney, hbo, primevideo, twitch, spotify, vimeo]
+
+  # 网盘和软件包仓库先于 Google。
+  - to: 下载
+    match:
+      - category-netdisk-!cn
+      - DOMAIN,drive.google.com
+      - DOMAIN,drive.usercontent.google.com
+      - category-container
+      - DOMAIN,proxy.golang.org
+      - DOMAIN,maven.google.com
+      - {loon: "DOMAIN-WILDCARD,*.dkr.ecr.*.amazonaws.com"}
+
+  - {to: Google, match: [google]}
+
+  # PayPal、加密货币及部分境外券商也在国内列表中。两个内地主站保持直连。
+  - {to: DIRECT, match: ["DOMAIN-SUFFIX,futu.cn", "DOMAIN-SUFFIX,longbridge.cn"]}
+  - to: 金融
+    match:
+      - paypal
+      - DOMAIN-SUFFIX,paypal.cn
+      - category-cryptocurrency
+      - DOMAIN-SUFFIX,phantom.com
+      - DOMAIN-SUFFIX,pancakeswap.finance
+      - futu
+      - longbridge
+      # 老虎只取交易入口，论坛和推广域名仍按原规则处理。
+      - DOMAIN-SUFFIX,itiger.com
+      - DOMAIN-SUFFIX,tigerbrokers.com
+      - DOMAIN-SUFFIX,tigerbrokers.com.sg
+
+  - to: DIRECT
+    match: [category-ntp, connectivity-check, apple-update, win-update,
+            category-games@cn, apple@cn, microsoft@cn, nvidia@cn, cn]
+
+  # 国内银行和商城先直连。金融按支付、银行、证券、购物分别选择上游。
+  - {to: 金融, match: [stripe, wise, squareup, visa, mastercard, payment-extra]}
+  - {to: 金融, match: [hsbc, standardchartered, n26, ifast, bank-extra]}
+  - {to: 金融, match: [ibkr, schwab, broker-extra]}
+  - {to: 金融, match: [ebay, shopify, shopee, walmart, storefront]}
+
+  # 这里的 to 只指定 Steam 下载出口，网页端口由原生规则交给「Steam 访问」。
+  - {native: steam, to: DIRECT}
+  - to: 下载
+    match:
+      - category-game-platforms-download
+      - DOMAIN,api.nuget.org
+      - DOMAIN,globalcdn.nuget.org
+      - download
+
+  # Copilot 等 AI 服务和可识别的大文件先匹配。GitHub 先于微软。
+  - to: 开发服务
+    match: [github, gitlab, atlassian, jetbrains, stackexchange, docker, cloud-console]
+  - {to: 微软, match: [microsoft]}
+  - {to: Apple, match: [apple]}
+  - {to: 默认代理, match: [geolocation-!cn]}
+  - native: final    # 国内 IP、漏网之鱼及 Mihomo 的 UDP 兜底

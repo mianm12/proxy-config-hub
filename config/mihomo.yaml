@@ -1,0 +1,137 @@
+# 这里维护 Mihomo 原生参数，分组和大部分规则由 policy.yaml 生成。
+mixed-port: 7890
+allow-lan: false
+mode: rule
+log-level: info
+ipv6: true
+unified-delay: true
+tcp-concurrent: true
+
+profile:
+  store-selected: true
+  store-fake-ip: true
+
+# 构建时展开以下设置。测速结果供全局和地区自动组共用。
+x-probes:
+  health: { enable: true, url: &test_url https://www.gstatic.com/generate_204, expected-status: 204, interval: 300 }
+  auto: { tolerance: 50, expected-status: 204 }
+  relay: { url: *test_url, expected-status: 204, interval: 120, lazy: false }
+
+# GEOSITE 查域名，GEOIP 查 IP。每天检查已启用的库。
+# true 使用 GeoIP.dat，false 使用 geoip.metadb。ASN.mmdb 供 IP-ASN 等规则按需使用。
+geodata-mode: true
+geo-auto-update: true
+geo-update-interval: 24
+geox-url:
+  geosite: https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/geosite.dat
+  geoip: https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/geoip.dat
+  mmdb: https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/geoip.metadb
+  asn: https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/GeoLite2-ASN.mmdb
+
+# 三份外部规则均由 Sukka 维护，每天通过默认代理更新。Geo 数据库单独更新。
+rule-providers:
+  game_download:
+    type: http
+    behavior: domain
+    format: text
+    url: https://ruleset.skk.moe/Clash/domainset/game-download.txt
+    path: ./rulesets/game-download.txt
+    proxy: 默认代理
+    interval: 86400
+
+  download:
+    type: http
+    behavior: domain
+    format: text
+    url: https://ruleset.skk.moe/Clash/domainset/download.txt
+    path: ./rulesets/download.txt
+    proxy: 默认代理
+    interval: 86400
+
+  chatgpt_voice:
+    type: http
+    behavior: classical
+    format: text
+    url: https://ruleset.skk.moe/LegacyClashPremium/ip/ai.txt
+    path: ./rulesets/chatgpt-voice.txt
+    proxy: 默认代理
+    interval: 86400
+
+# policy.yaml 的 native 在对应位置展开。{{to}} 取该业务本次配置的目标。
+x-native:
+  ads:
+    - GEOSITE,category-ads-all,广告拦截
+
+  chatgpt_voice:
+    # ChatGPT 语音只匹配已知目标 IP 和指定协议端口，其他应用的 3478 不受影响。
+    - AND,((NETWORK,UDP),(DST-PORT,3478),(RULE-SET,chatgpt_voice,no-resolve)),{{to}}
+    # 只有 AI 出口不支持 UDP 才会走到这条，防止语音借用其他出口。客户端可改走 TCP。
+    - AND,((NETWORK,UDP),(DST-PORT,3478),(RULE-SET,chatgpt_voice,no-resolve)),REJECT
+    - AND,((NETWORK,TCP),(DST-PORT,443),(RULE-SET,chatgpt_voice,no-resolve)),{{to}}
+
+  steam:
+    # Steam 只对已识别的下载直连，社区、创意工坊和商店单独选出口。
+    - AND,((GEOSITE,steam),(RULE-SET,game_download)),{{to}}
+    # 补齐 Loon 的 Steam 下载订阅中额外收录的四个 CDN。
+    - DOMAIN-SUFFIX,steam.cdn.on.net,{{to}}
+    - DOMAIN-SUFFIX,steam.cdn.orcon.net.nz,{{to}}
+    - DOMAIN-SUFFIX,steam.cdn.slingshot.co.nz,{{to}}
+    - DOMAIN-SUFFIX,steam.cdn.webra.ru,{{to}}
+    - AND,((GEOSITE,steam),(DST-PORT,80/443)),Steam 访问
+
+  final:
+    - GEOIP,CN,DIRECT,no-resolve
+    - MATCH,漏网之鱼
+    # 若选中的出口都不支持 UDP，内核会跳过上面的匹配。避免最后改为直连。
+    - NETWORK,UDP,REJECT
+
+# 网络 · 默认只提供本机代理端口，需要全局接管时再开启 TUN
+tun:
+  enable: false
+  stack: mips
+  mtu: 1500
+  auto-route: true
+  strict-route: true  # 开启 TUN 后，主要用于限制 Windows 多网卡的 DNS 请求。
+  auto-detect-interface: true
+  dns-hijack: [any:53, tcp://any:53]
+
+dns:
+  enable: true
+  ipv6: false  # 内置 DNS 默认只返回 IPv4，内核仍可接收 IPv6 连接。
+  use-system-hosts: false
+  enhanced-mode: fake-ip
+  fake-ip-range: 198.18.0.1/16
+  fake-ip-filter:
+    - geosite:private,category-ntp,connectivity-check
+
+  # 先解析 DoH 服务器自身的域名。代理节点和直连拨号默认用国内 DoH。
+  default-nameserver:
+    - "https://223.5.5.5/dns-query#DIRECT"
+    - "https://1.12.12.12/dns-query#DIRECT"
+  proxy-server-nameserver: &cn_dns
+    - "https://223.5.5.5/dns-query#DIRECT"
+    - "https://doh.pub/dns-query#DIRECT"
+  direct-nameserver: *cn_dns
+  direct-nameserver-follow-policy: true
+
+  # 需要向上游查询时，默认通过「默认代理」访问这两个 DoH 服务。
+  nameserver: &proxy_dns
+    - "https://1.1.1.1/dns-query#默认代理"
+    - "https://8.8.8.8/dns-query#默认代理"
+
+  # 只指定解析器。AI、网盘和国内分类有重叠，具体分类排在 cn 前。
+  nameserver-policy:
+    "geosite:private": system
+    "geosite:category-ai-!cn,category-netdisk-!cn": *proxy_dns
+    "geosite:cn,category-ntp,connectivity-check": *cn_dns
+
+# 嗅探 · 尝试从协议握手补出域名，供规则匹配，保留原连接目标。
+sniffer:
+  enable: true
+  force-dns-mapping: false
+  override-destination: false
+  skip-dst-address: [geoip:private]
+  sniff:
+    HTTP: { ports: [80, 8080] }
+    TLS: { ports: [443, 8443] }
+    QUIC: { ports: [443, 8443] }

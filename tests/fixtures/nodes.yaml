@@ -1,0 +1,15 @@
+# 文档地址和虚构凭据，仅用于重命名与本地预览。
+proxies:
+  - { name: 香港 01, _subName: A, type: ss, server: 192.0.2.11, port: 443, cipher: aes-128-gcm, password: demo-hk1, udp: true }
+  - { name: 香港 02, _subName: A, type: ss, server: 192.0.2.12, port: 443, cipher: aes-128-gcm, password: demo-hk2, udp: true }
+  - { name: 香港 03 · 3x, _subName: A, type: ss, server: 192.0.2.13, port: 443, cipher: aes-128-gcm, password: demo-hk3, udp: true }
+  - { name: 日本 东京, _subName: A, type: ss, server: 192.0.2.21, port: 443, cipher: aes-128-gcm, password: demo-jp1, udp: true }
+  - { name: 日本 大阪, _subName: A, type: ss, server: 192.0.2.22, port: 443, cipher: aes-128-gcm, password: demo-jp2, udp: true }
+  - { name: 美国 洛杉矶, _subName: B, type: ss, server: 192.0.2.41, port: 443, cipher: aes-128-gcm, password: demo-us1, udp: true }
+  - { name: 美国 圣何塞, _subName: B, type: ss, server: 192.0.2.42, port: 443, cipher: aes-128-gcm, password: demo-us2, udp: true }
+  - { name: 新加坡 01, _subName: B, type: ss, server: 192.0.2.31, port: 443, cipher: aes-128-gcm, password: demo-sg1, udp: true }
+  - { name: 新加坡 02, _subName: B, type: ss, server: 192.0.2.32, port: 443, cipher: aes-128-gcm, password: demo-sg2, udp: true }
+  - { name: 自建 DMIT-HK-Pro-WEE, _subName: Lab, type: ss, server: 198.51.100.11, port: 443, cipher: aes-128-gcm, password: demo-relay1, udp: true }
+  - { name: 自建 BWH-东京-Pro, _subName: Lab, type: ss, server: 198.51.100.12, port: 443, cipher: aes-128-gcm, password: demo-relay2, udp: true }
+  - { name: 落地 DMIT-US-EB, _subName: Lab, type: ss, server: 203.0.113.11, port: 443, cipher: aes-128-gcm, password: demo-us, udp: true }
+  - { name: 日本落地, _subName: Lab, type: ss, server: 203.0.113.12, port: 443, cipher: aes-128-gcm, password: demo-jp, udp: true }

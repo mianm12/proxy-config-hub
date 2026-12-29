@@ -2,11 +2,11 @@ import eslint from "@eslint/js";
 import { defineConfig } from "eslint/config";
 import tseslint from "typescript-eslint";
 
-const typeScriptFiles = ["src/**/*.ts", "tests/**/*.ts", "vitest.config.ts"];
+const typeScriptFiles = ["src/**/*.ts", "tests/**/*.ts", "vitest.config.ts", "build.ts"];
 
 export default defineConfig(
   {
-    ignores: [".cache/**", "dist/**", "node_modules/**", "tests/expected/**"],
+    ignores: [".cache/**", "dist/**", "node_modules/**", "preview/**"],
   },
   {
     files: typeScriptFiles,

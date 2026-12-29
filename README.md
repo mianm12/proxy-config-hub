@@ -1,109 +1,269 @@
-# proxy-config-hub
+# Proxy Config Hub
 
-个人使用的 Mihomo（Clash.Meta）配置编译与发布仓库。人工配置使用 YAML，严格 TypeScript 负责编译、语义校验、运行时装配与发布。
+用一个 Sub-Store 组合管理节点，在 Mihomo 和 Loon 中复用业务菜单和分流偏好。增删节点改一次，AI、社交、下载等业务在每台设备上独立选线。
 
-项目生成两个独立的单文件产物：
+[准备节点](#在-sub-store-准备节点) · [Mihomo](#mihomo-接入) · [Loon](#loon-接入) · [日常选线](#日常怎么选) · [更新方法](#改完后更新哪里) · [自定义](#按自己的习惯修改)
 
-- `dist/v2/override.js`：供 Mihomo Party、Clash Verge Rev 和 Sub-Store Mihomo 配置覆写共用。
-- `dist/v2/rename.js`：供 Sub-Store 节点列表脚本操作使用。
+## 我该用哪个链接？
 
-## 远程使用
+| 使用场景                        | 交给客户端的内容                                    | 在哪里更新                   |
+| ------------------------------- | --------------------------------------------------- | ---------------------------- |
+| ClashBar 等 Mihomo 客户端，推荐 | Sub-Store 中 `Mihomo` 文件的私人分享链接            | 刷新完整配置                 |
+| 由客户端本地复写                | `Main` 组合的 Mihomo 纯节点链接，加一份 `mihomo.js` | 刷新节点，脚本变更后重新应用 |
+| Loon 首次使用                   | `loon.lcf` 主配置文件或它的 HTTPS 直链              | 在配置管理中导入             |
+| Loon 日常增删节点               | Loon 节点链接或本地节点                             | 在「节点」中管理对应来源     |
 
-稳定 Pages 地址：
+**已经拿到私人配置？** Mihomo 直接订阅完整配置。Loon 导入已填好节点链接的主配置，确认对应订阅已启用，再更新一次订阅。两端都可以跳过脚本设置。
 
-```text
-https://www.quietus.icu/proxy-config-hub/v2/override.js
-https://www.quietus.icu/proxy-config-hub/v2/rename.js
-https://www.quietus.icu/proxy-config-hub/v2/manifest.json
-```
+**只有机场订阅？** 先在 Sub-Store 建一个组合，再按所用客户端接入。公开成品里没有真实节点。私人分享链接可以直接读取节点，请像保管密码一样保管。
 
-Sub-Store 节点重命名必须选择“脚本操作”，不要选择内置“重命名操作”：
+## 获取三个成品
 
-```text
-https://www.quietus.icu/proxy-config-hub/v2/rename.js#noCache
-https://www.quietus.icu/proxy-config-hub/v2/rename.js#profile=airport&noCache
-https://www.quietus.icu/proxy-config-hub/v2/rename.js#profile=airport&subscriptionFallback=MyAirport&noCache
-https://www.quietus.icu/proxy-config-hub/v2/rename.js#profile=self_hosted&noCache
-```
+表中的链接指向 `dist` 分支，跟随通过检查的最新构建更新。可以直接引用、下载，或从源码自行构建。
 
-默认格式为 `[订阅名] 🇭🇰 HK [协议] 特征 倍率 01`。`airport` profile 会自动使用 Sub-Store 节点上的订阅名，可供不同机场共用；缺少订阅元数据时通过 `subscriptionFallback` 手动补名。其他受控参数可覆盖字段、分隔符、方括号、扩展特征和序号模式，具体见 `docs/v2/CONFIGURATION.md`。
+| 成品        | 放在哪里                                             | 公开链接                                                                                                                                                                  |
+| ----------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `rename.js` | Sub-Store 组合的最后一个脚本操作                     | [GitHub Raw](https://raw.githubusercontent.com/mianm12/proxy-config-hub/dist/rename.js) · [jsDelivr](https://cdn.jsdelivr.net/gh/mianm12/proxy-config-hub@dist/rename.js) |
+| `mihomo.js` | Sub-Store 的 Mihomo 配置文件，或支持 JS 复写的客户端 | [GitHub Raw](https://raw.githubusercontent.com/mianm12/proxy-config-hub/dist/mihomo.js) · [jsDelivr](https://cdn.jsdelivr.net/gh/mianm12/proxy-config-hub@dist/mihomo.js) |
+| `loon.lcf`  | Loon 主配置，导入后填入自己的节点链接                | [GitHub Raw](https://raw.githubusercontent.com/mianm12/proxy-config-hub/dist/loon.lcf) · [jsDelivr](https://cdn.jsdelivr.net/gh/mianm12/proxy-config-hub@dist/loon.lcf)   |
 
-日常使用上面的 Pages 地址。可在 [manifest.json](https://www.quietus.icu/proxy-config-hub/v2/manifest.json) 中核对发布提交、Mihomo 版本、下载地址和各文件的 SHA-256。
+<details>
+<summary>从源码构建和预览</summary>
 
-## 本地验证
+使用 Node.js 24 或以上版本，在仓库根目录执行以下命令。
 
-要求 Node.js >= 24 与 npm：
-
-```bash
+```sh
 npm ci
-npm run tools:setup
-npm run check
+npm run build
 ```
 
-`tools:setup` 按以下优先级解析 Mihomo：
+`dist/` 包含上表的三个成品。`preview/nodes.txt` 展示原名、导出名称、倍率和实际分组。`preview/mihomo.yaml` 由打包后的脚本和[模拟节点](tests/fixtures/nodes.yaml)生成，只供预览。
 
-1. `MIHOMO_BIN` 显式路径。
-2. `PATH` 中已有的 `mihomo`。
-3. 项目缓存中由 `tooling/mihomo.lock.json` 锁定版本和 checksum 的官方二进制。
+</details>
 
-Ubuntu Docker 可直接运行：
+## 在 Sub-Store 准备节点
 
-```bash
-docker run --rm \
-  -v "$PWD:/workspace" \
-  -w /workspace \
-  node:24-bookworm \
-  bash -lc 'npm ci && npm run tools:setup && npm run check'
+1. **单条订阅**。普通机场保留原名，可用「正则过滤」排除公告。若订阅内全是自建或全是落地节点，用「正则改名」匹配 `^\s*(.+)$`，分别替换为 `自建 $1` 或 `落地 $1`。已有标记可跳过。混合订阅只给对应节点加标记。
+2. **组合订阅**。将需要的来源加入一个组合，下面以 `Main` 为例。把 `rename.js` 放在组合最后一个「脚本操作」，统一改名一次。
+3. **核对预览**。检查地区、自建和落地是否正确。之后按需生成 Mihomo 或 Loon 的分享链接。两端支持的节点协议可能不同。
+
+| 原名                | 默认导出示例                | 用途                       |
+| ------------------- | --------------------------- | -------------------------- |
+| `香港 03 · 3x`      | `香港 03 A 3x`              | 来源 A，3 倍，可自动或手选 |
+| `自建 BWH-东京-Pro` | `日本 东京 自建 01 BWH Pro` | 可直接一跳，也可作为中转   |
+| `落地 DMIT-US-EB`   | `美国 落地 01 DMIT EB`      | 两跳的末端                 |
+
+### 脚本放在哪里？
+
+- **用 Sub-Store 保存副本**。在「文件管理」分别新建本地文件 `rename.js` 和 `mihomo.js`，粘贴相应成品。脚本操作选择「远程链接」，分别填 `/api/file/rename.js` 和 `/api/file/mihomo.js`。路径取决于文件内部名，只在同一实例内使用。
+- **直接引用公开脚本**。在上述脚本操作里填表格中的 Raw 或 jsDelivr 地址。已有私有改动时，继续使用自己的副本。
+
+### 从 V2 迁移
+
+先保留旧组合和分享链接，另建一个组合试用新版。旧版 Pages 地址仍指向 V2。
+
+1. 在新组合中把旧版 `Transit` 或用于中转的节点标为「自建」，把旧版 `Relay` 或用于第二跳的节点标为「落地」。新版 `Relay` 表示自建，`Exit` 表示落地。「家宽」「直连」只描述线路。
+2. 将旧版 `rename.js` 和 `override.js` 一起换成上表的 `rename.js` 和 `mihomo.js`，移除旧版 `profile`、`subscriptionFallback` 等脚本参数。重命名只在组合末尾执行一次。
+3. 预览节点，确认「自建」「中转」「落地」中的成员符合预期，再切换客户端。遇到问题可切回原来的配置。
+
+## Mihomo 接入
+
+每台设备选下面一种方式。完整配置已包含分组、分流和 DNS，再做一次本地复写可能导致结果异常。
+
+### 方式一 · Sub-Store 生成完整配置
+
+1. 在「文件管理」新建 Mihomo 配置文件，例如 `Mihomo`，将节点来源设为组合 `Main`。
+2. 在该文件的脚本操作中引用 `/api/file/mihomo.js` 或上面的公开脚本地址。
+3. 分享 `Mihomo` 文件，在 ClashBar 等客户端中用该私人链接添加配置。更新后应能看到「默认代理」「AI」「下载」等策略组。
+
+### 方式二 · 客户端本地复写
+
+把 `Main` 组合导出为带 `proxies` 的 Mihomo 纯节点订阅。在支持 JavaScript 复写的客户端绑定 `mihomo.js`，入口是同步的 `main(config)`。本地脚本可使用文件、粘贴内容或客户端支持的脚本 URL。
+
+脚本从展开的独立节点生成整份配置，原有分流和 DNS 会被项目设置替代。若输入带有非空 `proxy-providers`、已有代理链、节点重名或缺少可用节点，脚本会提示并保留原输入。客户端可能接管端口、DNS 或 TUN，也可能重排 YAML。
+
+TUN 默认关闭，按设备开启后使用自动路由和严格路由。内核保留 IPv6 连接能力，内置 DNS 默认只返回 IPv4，不读取系统 hosts。
+
+## Loon 接入
+
+**主配置管规则、策略组、DNS 和插件，节点可来自多个订阅和本地。** 主配置可从文件或 URL 导入，日常只需刷新有变化的订阅。
+
+### 1. 导入主配置
+
+- **文件**。在「配置管理」选「从文件导入」，打开 `dist/loon.lcf` 或自己的私人副本。项目里的 `config/loon.lcf` 是构建模板，仍含占位符。
+- **URL**。在「配置管理」选「从 URL 导入」，粘贴能直接返回完整配置正文的 HTTPS 链接。可用上表的公开 `loon.lcf`，或在 Sub-Store「文件管理」保存填好订阅地址的私人副本并分享该文件。已填好节点地址的文件只供私人使用。
+- **已有配置**。先备份旧配置，保留订阅和本地节点，新文件另取名称。选中新配置后核对订阅地址和开关。URL 导入会保存一份配置，后续有改动时仍需更新主配置。
+
+<details>
+<summary>可选的 Mac 命令行与 iOS 快捷导入</summary>
+
+Mac 在 Loon「更多 → Loon CLI」安装工具并按需授权。以下命令以公开模板为例。导入会下载、校验并保存，随后在配置管理中选用。[官方 CLI 指南](https://nsloon.app/blog/loon-cli/)
+
+```sh
+loon-cli profile import 'https://raw.githubusercontent.com/mianm12/proxy-config-hub/dist/loon.lcf' 'Main-new.lcf'
 ```
 
-## 常用命令
-
-| 命令                         | 作用                                  |
-| ---------------------------- | ------------------------------------- |
-| `npm run config:check`       | 编译并校验全部 YAML、引用与顺序约束   |
-| `npm run build`              | 生成 override 与 rename bundle        |
-| `npm run test`               | 运行单元、集成、golden 与宿主契约测试 |
-| `npm run verify:mihomo`      | 用锁定的官方 Mihomo 校验完整脱敏配置  |
-| `npm run check`              | 本地与 CI 共用的完整确定性门槛        |
-| `npm run audit:rules`        | 联网检查 provider 可用性、重叠与遮蔽  |
-| `npm run build:publication`  | 构建 Pages/Release 发布资产           |
-| `npm run verify:publication` | 校验 manifest、版本和全部 checksum    |
-
-## 架构
+iOS 可用 [Loon URL Scheme](https://nsloon.app/docs/Scheme/)。把完整 HTTPS 地址编码一次，再接到 `loon://import?sub=` 后。`nodelist` 用于节点订阅。下面用示例域名演示两种入口。
 
 ```text
-config/**/*.yaml
-  → YAML loader + Zod raw schema
-  → semantic validators
-  → Project IR
-  → override / rename runtime
-  → esbuild 单文件 IIFE
-  → dist/v2/
+loon://import?sub=https%3A%2F%2Fexample.com%2Floon.lcf
+loon://import?nodelist=https%3A%2F%2Fexample.com%2Fnodes
 ```
 
-- `config/`：唯一人工业务配置源，由 `config/manifest.yaml` 显式装配。
-- `src/compiler/`：YAML 加载、raw schema、语义校验与规范化 Project IR。
-- `src/domain/`：不依赖宿主、文件系统或 Node API 的共享领域逻辑。
-- `src/runtime/`：override 与 rename 的纯运行时装配。
-- `src/apps/`：宿主入口适配器。
-- `src/tools/`、`src/build/`：本地/CI 工具和 bundle/发布构建。
-- `public/rules/`：原样发布的自定义规则资产。
-- `tests/`：脱敏 fixtures、审阅后的 expected 输出、领域测试和四种宿主契约。
+私人链接建议直接粘贴到 Loon，避免提交给在线编码工具或写入命令历史。
 
-配置模块、人类可读语法、链路模型和 provider 扩展方式见 [配置设计](docs/v2/CONFIGURATION.md)。
+</details>
 
-## CI/CD
+### 2. 添加或刷新节点
 
-- 普通 push/PR：运行 `npm run tools:setup` 与 `npm run check`。
-- `main` 成功：构建 GitHub Pages artifact 并部署 `/v2/` 稳定通道。
-- `v2.*.*` tag：完整验证后创建 GitHub Release 并上传不可变资产。
-- 每周/手动：运行远程 provider 审计，不阻塞普通发布。
+可以在「节点」里直接添加订阅或本地节点。使用 Sub-Store 时，也可以在 `[Remote Proxy]` 中用组合的 **Loon 节点链接** 替换示例地址，并将 `enabled` 改为 `true`。
 
-`dist/` 和工具缓存不会提交到 Git；Pages 使用 Actions artifact，不使用 `dist` 或 `gh-pages` 发布分支。
+```ini
+[Remote Proxy]
+Main = https://example.com/download/collection/Main?target=Loon,parser-enabled=false,enabled=true
+```
 
-## 文档
+左侧的 `Main` 可以改名。保存后在「节点」中更新对应订阅。[节点筛选](https://nsloon.app/docs/Node/nodefilter/)按当前配置中所有可用节点的名称分组。自建和落地节点需保留相应标记，否则可能进入普通地区组和自动选择。测试节点建议放在独立配置中。[Loon 订阅参数](https://nsloon.app/docs/Node/subscription/)
 
-- [架构设计](docs/v2/ARCHITECTURE.md)
-- [配置设计](docs/v2/CONFIGURATION.md)
-- [运维说明](docs/v2/OPERATIONS.md)
-- [设计入口](docs/DESIGN.md)
+### 3. 首次导入后，在每台设备上核对
+
+打开「配置」逐项核对。换设备或重新导入时请再检查一次，日常刷新节点订阅只更新该来源。
+
+| 位置                      | 建议设置                                                                   | 说明                                                                   |
+| ------------------------- | -------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| DNS 服务器 → 解析行为     | 确认「包含系统 DNS 地址」和「查询回落」都已关闭                            | 优先使用阿里和腾讯的 DoH。关闭回落后，两者都失败时不再自动改用 UDP DNS |
+| DNS 服务器 → DoH 流量模式 | `Rule`                                                                     | 让加密 DNS 请求按分流规则选路                                          |
+| 高级功能 → 数据库         | 每 7 天自动更新，确认 GeoIP 和 ASN 都已更新成功                            | GeoIP 选用 Loyalsoldier 国家库，ASN 选用 P3TERX，两库共用更新周期      |
+| 高级功能 → 路由系统服务   | 需要更全面接管时开启「包含所有网络」，本地网络、APNS、蜂窝系统服务保持关闭 | 仍按规则分流。切换网络或访问局域网异常时，可关掉总开关对照             |
+| 插件                      | 如有插件总开关则开启，单个拦截插件按需启用                                 | 解析器和拦截插件分别控制，详见下方                                     |
+
+`dns-server` 只列出 `223.5.5.5` 和 `119.29.29.29`，不包含 `system`。这样可以避免 Loon 在普通 DNS 列表为空时重新加入系统地址。新设备上仍需单独确认查询回落，开启后加密查询失败时会用这两个地址明文重试。
+
+主配置通过 `geoip-url` 指定 [全球国家和地区库](https://github.com/Loyalsoldier/geoip#readme)，通过 `ipasn-url` 指定 [GeoLite2 ASN 库](https://github.com/P3TERX/GeoLite.mmdb#readme)。首次导入后分别打开两个数据库页面核对来源和更新时间，下载失败时可暂用内置库。
+
+<details>
+<summary>家里的路由器已经代理，如何只在这个 Wi-Fi 上交给路由器？</summary>
+
+仅在路由器已经接管设备流量并提供 DNS 时使用。将下面两行分别并入私人主配置的对应段，替换两处 Wi-Fi 名称和路由器 DNS 地址。已有同名设置时合并，避免重复。
+
+```ini
+[General]
+ssid-trigger = "HomeWiFi":DIRECT,"cellular":RULE,"default":RULE
+
+[Host]
+ssid:HomeWiFi = server:192.168.1.1
+```
+
+`DIRECT` 让 Loon 在这个 Wi-Fi 上直连，隧道仍在运行。DNS 映射把该网络的查询交给路由器。离开后恢复规则模式。若识别不到 Wi-Fi 名称，检查 Loon 的定位权限。
+
+全局查询回落只影响加密 DNS 失败后的重试。若直接断开 Loon VPN，设备使用系统网络设置，无需为此开启回落。
+
+[Loon 网络切换](https://nsloon.app/docs/General/#ssid-trigger) · [DNS 映射](https://nsloon.app/docs/DNS/hostmap/) · [查询回落](https://nsloon.app/docs/DNS/)
+
+</details>
+
+### 4. 插件和网络说明
+
+- **订阅解析器**。已启用 [Sub-Store 官方解析器插件](https://github.com/sub-store-org/Sub-Store/blob/master/config/README.md)。Loon 3.5.0（969）起支持按订阅选用。Sub-Store 导出的 Loon 节点使用原生格式，保持 `parser-enabled=false`。额外导入需要转换的订阅时再为它选择「Loon 订阅解析器」。脚本可读取所选订阅的地址和内容。
+- **可莉拦截插件**。HTTPDNS 拦截器和广告平台拦截器默认关闭。首次导入若提示缺少文件，在插件各自的「更多操作 → 更新」下载，批量更新可能跳过已关闭的插件。两者可独立使用，也包含少量直连例外。请按需启用，登录或验证码异常时可逐个关闭排查。域名规则无需解密，HTTPS 复写按插件要求在设备上设置复写、MitM 和本机证书。
+- **联网与测速**。Loon 使用 Vivo 检查联网状态，用 Google 的 HTTPS 204 地址检测节点延迟。自动选择和地区自动组的检测间隔为 300 秒，自动中转为 120 秒。Speedtest 网站和 App 的带宽测试另按分流规则选路。
+- **网络**。默认自动选取网络接口，Wi-Fi 共享关闭，开启后 HTTP 端口为 `7222`，SOCKS5 端口为 `7221`。默认 `v4-only`，保留 STUN。`skip-proxy` 绕过 HTTP 代理，`bypass-tun` 沿用 [Loon 官方的 13 个网段](https://nsloon.app/docs/Loon/config-example/)。域名拒绝优先在 DNS 阶段返回回环地址。切换策略会保留已有连接，验证出口时请建立新连接。
+
+## 日常怎么选
+
+| 目标         | 操作                                                                                                               |
+| ------------ | ------------------------------------------------------------------------------------------------------------------ |
+| 分别选地区   | 例如 AI 选美国，社交选日本，下载选香港。进入地区后可用地区自动，也可固定节点。多个业务选同一地区时共用该地区的选择 |
+| 使用自建一跳 | 业务直接选「自建」，与「中转」共用候选，选择互相独立                                                               |
+| 使用两跳     | 业务选「落地」，先经过「中转」。末端在 Mihomo 的「落地」或 Loon 的「落地节点」中选择。多个业务使用同一末端         |
+| 暂时放行广告 | Mihomo 的「广告拦截」从 `REJECT` 切到 `PASS`，继续匹配后续业务规则。Loon 使用独立的插件开关                        |
+| 玩 Steam     | 商店、社区和创意工坊网页走「Steam 访问」，识别出的游戏下载使用直连                                                 |
+
+首次使用时，**默认代理**优先选「自建」，其次是「自动选择」、落地和各地区。AI、社交、金融、开发服务、Google、微软、Apple 优先落地。下载、流媒体、Steam 访问和「漏网之鱼」跟随默认代理。「漏网之鱼」也可以单独选落地、自建、地区、`DIRECT` 或 `REJECT`。设备会保留已有的手选。
+
+**金融**。支付、境外银行、证券和海外购物按平台选取，加密货币用合集。PayPal（含 `paypal.cn`）、加密货币和部分境外券商入口优先匹配。富途、长桥的 `.cn` 主站以及国内银行、购物网站仍优先直连。Amazon 和乐天只选部分商城及支付入口。未列入的银行、券商或第三方验证服务沿用其他规则。
+
+**开发服务**。GitHub、GitLab、Atlassian、JetBrains、Stack Exchange、Docker 和常用云平台的管理入口共用一组。Copilot 等已识别的 AI 服务仍走「AI」，发布包、软件包和镜像仓库优先走「下载」。云平台只补控制台、登录和管理 API，公共验证和 STUN 保持原有分流。
+
+两个业务可以独立选线。都选「落地」时会共用末端，切换末端会一起生效。需要稳定出口时，先固定末端，并在客户端连接记录中核对实际访问的域名和策略。
+
+Mihomo 会省略没有节点的选项。Loon 没有自建节点时，请把「默认代理」切到「自动选择」或可用地区。没有两跳线路时，把选了「落地」的业务切到「默认代理」。
+
+**自动范围**。香港、日本、美国、新加坡、台湾、韩国的普通节点中，未标倍率或低于 4 倍的可参加自动选择。达到 4 倍或标记手选的仅供手选。其余地区归「其他」手选。Loon 固定生成常用地区，可能出现空组。Mihomo 只生成有节点的地区，只有手选节点时默认代理先选 `REJECT`，需手动选线。
+
+**中转回退**。「自动中转」按候选顺序选择首个可用的自建节点。手动指定中转后不再自动回退。
+
+## 改完后更新哪里？
+
+| 改动                                 | 需要更新的内容                                                                  |
+| ------------------------------------ | ------------------------------------------------------------------------------- |
+| 新增节点、调整来源、改变中转顺序     | 更新 Sub-Store 组合，刷新 Mihomo 和 Loon 中对应的订阅                           |
+| 改名、来源或协议别名                 | 替换 `rename.js`，预览组合，再刷新两端订阅                                      |
+| 共同的地区、倍率门槛、业务菜单或分流 | 重新构建，更新 `mihomo.js` 和 `loon.lcf`                                        |
+| 仅改 Mihomo 网络设置                 | 更新 `mihomo.js`，刷新完整配置或重新应用本地复写                                |
+| 仅改 Loon 网络、规则源或插件         | 更新主配置，保留自己的订阅和本地节点。若使用 Sub-Store 文件副本，也要更新该副本 |
+
+直接粘贴或存为本地文件的脚本需要替换内容。通过 URL 引用的脚本由宿主拉取，未看到更新时检查脚本缓存。更新主配置前保留一份旧配置，试用遇到问题可切回。
+
+## 按自己的习惯修改
+
+| 想改什么                                             | 维护位置                                 |
+| ---------------------------------------------------- | ---------------------------------------- |
+| 名称顺序、分隔符、来源、协议别名、常用地区、手选门槛 | [config/nodes.yaml](config/nodes.yaml)   |
+| 业务菜单、面板顺序、分流顺序、少量本地规则           | [config/policy.yaml](config/policy.yaml) |
+| Mihomo 测速、DNS、TUN、嗅探、Geo、原生规则           | [config/mihomo.yaml](config/mihomo.yaml) |
+| Loon 的订阅、代理链、测速、DNS、插件和规则源         | [config/loon.lcf](config/loon.lcf)       |
+
+识别词表放在 [地区](data/regions.json)、[城市](data/cities.json)、[线路与协议](data/labels.json)、[厂商与套餐](data/vendors.json)。地区与旗帜由同一份代码表生成。地区名称源自 Unicode CLDR 49.0，见[许可](data/UNICODE-LICENSE.txt)。
+
+### 调整脚本参数
+
+可以直接用默认脚本、编辑私人副本顶部的 `OPTIONS`，或在支持 `$arguments` 的宿主中给**脚本地址**加参数。`rename.js` 接受 `fields`、`sep`，`mihomo.js` 接受正整数 `manualFrom`。脚本参数只影响本次执行。
+
+```text
+rename.js#fields=flag,region,city,role,number,source,vendor,tier,multiplier,manual,protocol&sep=_
+mihomo.js#manualFrom=3
+```
+
+- 合并后靠名称分组，建议保留 `region`、`role`、`multiplier` 和 `manual`。加上 `protocol` 可显示 `Reality-Vision`、`gRPC-TLS`、`WS-TLS` 等，清空 `rename.aliases.protocol` 恢复全称。用点连接时，编号 10 后跟 3 倍会写作 `10.x3`。
+- `source` 是订阅简称。普通节点默认沿用订阅名称，自建和落地默认省去来源。`vendor` 和 `tier` 分别从原名提取厂商和套餐，先识别厂商再找套餐，缺失时留空。`DMIT-US-PRO-WEE` 识别为 `DMIT` 和 `WEE`。`line`、`tags` 可显示专线、家宽、IPv6 等描述。
+- `自建`、`[中转]`、独立的 `Relay` 表示自建，`落地` 或独立的 `Exit` 表示末端。普通的「中转」「家宽」「原生」是线路描述。来源简称尽量避开身份、地区、倍率和公告关键词。
+
+也可以在私人 `rename.js` 的 `OPTIONS.sources` 中按 Sub-Store 子订阅**内部名**指定角色和别名。空字符串隐藏来源。同一订阅有多种用途时，按节点标记身份。
+
+```json
+{
+  "airport-a": { "alias": "A" },
+  "home": { "alias": "Lab", "role": "自建" },
+  "exit-us": { "alias": "", "role": "落地" }
+}
+```
+
+### 增加一个网站或一组规则
+
+`menus` 管每组候选和首次默认项，`groups` 管面板顺序，`routes` 从上往下决定业务归属。想让 AI 组优先美国，可新建菜单 `美国优先: [美国, 默认代理, 地区]` 并只改该组的 `menu`。设备记住的手选可能优先于新的首项。
+
+一个域名可直接插入 `routes`。多个条件可先定义集合，再用名字引用。将下例合并到已有字段，精确域名放在整个后缀之前。示例 IP 属于文档保留段，使用时换成实际目标，已绕过 TUN 的流量不会命中 IP 规则。
+
+```yaml
+rule-sets:
+  company_a:
+    - DOMAIN-SUFFIX,a.example
+    - IP-CIDR,192.0.2.24/32,no-resolve
+
+routes:
+  # ... 放在可能提前匹配这些域名的上游分类之前
+  - { to: 下载, match: ["DOMAIN,files.a.example"] }
+  - { to: 默认代理, match: [company_a] }
+  # ... 保留其余规则和最后的 final
+```
+
+Mihomo 直接内联集合，Loon 将条件展开到本地规则。只有需要单独切换出口时，才在 `groups` 增加组并改 `to`。公开规则由客户端直接更新。Loon 的本地规则和远程订阅分段保存，段内按声明顺序排列，两端的上游覆盖与跨段优先级可能有差异。
+
+## 检查与发布
+
+`npm run check` 依次检查格式、ESLint 和类型，再构建并运行测试。依赖就绪后可离线执行。安装了 Loon CLI 的 Mac 还可以运行 `loon-cli profile validate ./dist/loon.lcf`。文件校验通过后，在设备上确认订阅已加载、业务可独立选线，按需测试两跳和实际连接。
+
+推送 `main` 后，[GitHub Actions](.github/workflows/publish.yml) 执行 `npm ci` 和 `npm run check`，再把通过检查的三个成品发布到 `dist` 分支根目录。过期或内容相同的构建会跳过。需要固定版本时，将 Raw 链接里的 `dist` 或 jsDelivr 的 `@dist` 中的分支名换成**产物分支的提交号**。
+
+`config/nodes.yaml` 中的来源映射会打包进 `rename.js`。公开发布前检查脚本和配置，私人映射、订阅地址、节点凭据和证书留在 Sub-Store 或设备副本里。

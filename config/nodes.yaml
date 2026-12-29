@@ -1,0 +1,64 @@
+# 达到此倍率就只供手选。4 表示 3x 可自动，4x 只手选。
+# 未标倍率的普通节点允许自动，明确写了「手选」的始终只手选。
+manualFrom: 4
+
+# 地区词库负责识别。这个列表只控制常用菜单和全局自动范围。
+# Loon 按列表固定生成。Mihomo 只生成有节点的常用地区。
+# 其余普通节点入「其他」手选。要单列英国，只需把英国加入列表后重新生成。
+regions: [香港, 日本, 美国, 新加坡, 台湾, 韩国]
+
+# 来源映射可以留空。地区和身份分开处理，显示别名不改变节点用途。
+# 同一来源有多种用途时，只给特殊节点标明用途，不要将整个来源都设为落地。
+# 自建可以一跳使用，也可作为中转。落地只作第二跳。家宽、直连等标签不决定用途。
+# 需要在本地复写或 Loon 中保留身份时，在 fields 中保留 role。
+sources: {}
+# 自用副本可把上面一行改成下列写法，键是 Sub-Store 子订阅内部名。
+# sources:
+#   airport-a: {alias: A}
+#   home: {alias: "", role: 自建}
+#   exit-us: {alias: "", role: 落地}
+
+rename:
+  # 忽略空字段。普通节点省略身份，1x 省略倍率。
+  # 手选只记录原始标记，阈值改变后无需重新给全部节点改名。
+  fields: [region, city, role, number, source, vendor, tier, multiplier, manual]
+  sep: " "
+  # 香港 01 A 3x
+  # 日本 东京 自建 01 BWH Pro
+  # 美国 洛杉矶 落地 01 DMIT EB
+
+  # source 是订阅简称。自建与落地只显示显式配置的简称，避免重复身份。
+  # vendor 和 tier 从节点原名匹配 data/vendors.json，未识别的字段留空。
+  # 同时命中多个词时，优先使用词表里排在前面的名称。
+
+  # 可选字段有 flag、protocol、line、tags。协议也可拆为 type、transport、security、flow。
+  # 例子
+  # fields: [flag, region, city, role, number, source, vendor, tier, multiplier, manual, protocol, line, tags]
+  # sep: " · "
+  # 🇯🇵 · 日本 · 东京 · 02 · A · 3x · XHTTP-Reality · IPLC · 游戏+IPv6
+
+  # line 含 IPLC、IEPL、专线、直连、中转。tags 含家宽、原生、IPv6、游戏、三网优化等。
+  # 这些都是线路描述，不能证明节点的实际用途。可按字面补充识别词。
+  extraTags: []
+  aliases:
+    # 默认隐藏协议。把 protocol 加进 fields 后，按完整组合匹配下列短名。
+    # 这些 VLESS 组合省略协议前缀，保留 Reality、Vision、TLS 等可辨识的名称。
+    # 设为 protocol: {} 恢复全称。未命中别名的组合保留全称，连接参数保持原值。
+    protocol:
+      "VLESS+REALITY+Vision": Reality-Vision
+      "VLESS+REALITY": Reality
+      "VLESS+TLS+Vision": TLS-Vision
+      "VLESS+XHTTP+REALITY": XHTTP-Reality
+      "VLESS+XHTTP+TLS": XHTTP-TLS
+      "VLESS+gRPC+REALITY": gRPC-Reality
+      "VLESS+gRPC+TLS": gRPC-TLS
+      "VLESS+WS": WS
+      "VLESS+WS+TLS": WS-TLS
+    line: {}
+    tags: {}  # 例如 {三网优化: 三网}
+    vendor: {}  # 例如 {BWH: 搬瓦工}
+    tier: {}    # 例如 {Pro: 专业版}
+
+# 可直接使用默认脚本、编辑脚本顶部的选项，或给 Sub-Store 的脚本链接传参。
+# rename.js 仅开放 fields、sep。复写脚本 mihomo.js 仅开放 manualFrom。
+# URL 参数只影响当前脚本。要修改两端共同的门槛，在这里修改后重新生成。

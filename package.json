@@ -1,26 +1,16 @@
 {
   "name": "proxy-config-hub",
-  "version": "2.0.0",
   "private": true,
   "type": "module",
-  "description": "Mihomo configuration compiler with override and Sub-Store rename bundles.",
+  "description": "一套分流配置，生成 Sub-Store 节点命名脚本、Mihomo 复写和 Loon 配置。",
   "scripts": {
+    "build": "node build.ts",
+    "test": "npm run build && vitest run",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
     "format": "prettier --write --ignore-unknown .",
     "format:check": "prettier --check --ignore-unknown .",
-    "lint": "eslint .",
-    "typecheck": "tsc --project tsconfig.json",
-    "test": "vitest run",
-    "build": "node src/tools/build.ts",
-    "build:site": "node src/tools/build-publication.ts",
-    "build:publication": "node src/tools/build-publication.ts",
-    "verify:publication": "node src/tools/verify-publication.ts",
-    "example:config": "node src/tools/generate-example.ts",
-    "tools:setup": "node src/tools/setup-tools.ts",
-    "verify:mihomo": "npm run example:config && node src/tools/verify-mihomo.ts",
-    "config:check": "node src/tools/compile-config.ts",
-    "config:generate": "node src/tools/generate-config.ts",
-    "audit:rules": "node src/tools/audit-rules.ts",
-    "check": "node src/tools/check.ts"
+    "check": "npm run format:check && npm run lint && npm run typecheck && npm test"
   },
   "engines": {
     "node": ">=24"
@@ -33,9 +23,7 @@
     "prettier": "^3.9.5",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.63.0",
-    "vitest": "^4.1.10"
-  },
-  "dependencies": {
+    "vitest": "^4.1.10",
     "yaml": "^2.9.0",
     "zod": "^4.4.3"
   }

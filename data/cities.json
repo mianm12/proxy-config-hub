@@ -1,0 +1,31 @@
+{
+  "AU": { "悉尼": ["Sydney", "SYD"], "墨尔本": ["Melbourne"] },
+  "CA": { "多伦多": ["多倫多", "Toronto"], "温哥华": ["溫哥華", "Vancouver"] },
+  "DE": { "法兰克福": ["法蘭克福", "Frankfurt"], "柏林": ["Berlin"] },
+  "FR": { "巴黎": ["Paris"] },
+  "GB": { "伦敦": ["倫敦", "London", "LHR"] },
+  "JP": {
+    "东京": ["東京", "Tokyo", "TYO", "NRT", "HND"],
+    "大阪": ["Osaka", "KIX"],
+    "名古屋": ["Nagoya"],
+    "福冈": ["福岡", "Fukuoka"]
+  },
+  "KR": { "首尔": ["首爾", "Seoul", "ICN"], "釜山": ["Busan"] },
+  "MY": { "吉隆坡": ["Kuala Lumpur"] },
+  "NL": { "阿姆斯特丹": ["Amsterdam"] },
+  "TW": {
+    "台北": ["臺北", "Taipei", "TPE"],
+    "台中": ["臺中", "Taichung"],
+    "高雄": ["Kaohsiung"]
+  },
+  "US": {
+    "洛杉矶": ["洛杉磯", "Los Angeles", "LAX"],
+    "圣何塞": ["聖何塞", "San Jose", "SJC"],
+    "西雅图": ["西雅圖", "Seattle", "SEA"],
+    "旧金山": ["舊金山", "San Francisco", "SFO"],
+    "纽约": ["紐約", "New York", "NYC"],
+    "芝加哥": ["Chicago"],
+    "达拉斯": ["達拉斯", "Dallas"],
+    "华盛顿": ["華盛頓", "Washington"]
+  }
+}

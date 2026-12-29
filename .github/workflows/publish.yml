@@ -1,0 +1,98 @@
+name: Publish
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      artifact: ${{ steps.files.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm run check
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        id: files
+        with:
+          name: dist
+          if-no-files-found: error
+          path: |
+            dist/rename.js
+            dist/mihomo.js
+            dist/loon.lcf
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: publish-dist
+      queue: max
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.build.outputs.artifact }}
+          path: dist
+      - name: 更新 dist 分支
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          files=(rename.js mihomo.js loon.lcf)
+          git init -b dist publish
+          cd publish
+          for file in "${files[@]}"; do
+            if [[ ! -f ../dist/$file || ! -s ../dist/$file || -L ../dist/$file ]]; then
+              echo "::error::发布文件缺失或无效 dist/$file"
+              exit 1
+            fi
+            install -m 0644 "../dist/$file" "$file"
+          done
+
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
+          git config credential.helper '!gh auth git-credential'
+          git config core.autocrlf false
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+
+          # 只继承上次发布的历史。空索引中只加入本次检查过的三个文件。
+          dist=$(git ls-remote origin refs/heads/dist | cut -f1)
+          if [[ -n "$dist" ]]; then
+            git fetch --no-tags --depth=1 origin "$dist"
+            git update-ref HEAD "$dist"
+          fi
+          git add -- "${files[@]}"
+          changes=$(git diff --cached --name-only | paste -sd, -)
+          main=$(git ls-remote --exit-code origin refs/heads/main | cut -f1)
+          if [[ "$main" != "$GITHUB_SHA" ]]; then
+            status='已跳过，main 已更新'
+            changes=''
+          elif [[ -z "$changes" ]]; then
+            status='已跳过，内容未变'
+          else
+            git commit -m "发布 main 提交 $GITHUB_SHA 的配置与脚本"
+            git push origin HEAD:refs/heads/dist
+            dist=$(git rev-parse HEAD)
+            status='已发布'
+          fi
+
+          {
+            echo "## $status"
+            echo "- 源码提交 \`$GITHUB_SHA\`"
+            echo "- 产物提交 \`${dist:-尚未发布}\`"
+            echo "- 变更文件 \`${changes:-无}\`"
+            for file in "${files[@]}"; do
+              echo "- [$file](https://raw.githubusercontent.com/$GITHUB_REPOSITORY/dist/$file)"
+            done
+          } >> "$GITHUB_STEP_SUMMARY"

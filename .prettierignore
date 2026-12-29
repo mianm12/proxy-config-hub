@@ -1,5 +1,9 @@
 node_modules/
 dist/
+preview/
 .cache/
+.local/
 package-lock.json
-tests/expected/
+config/
+data/
+tests/fixtures/
